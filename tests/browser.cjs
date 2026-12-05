@@ -51,9 +51,18 @@ const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
   for(let i=0;i<60;i++){if(await evaluate('!!window.NeonOutlaws'))break;await wait(100);}
   await evaluate('document.fonts.ready');
   assert.equal(await evaluate('document.querySelectorAll(".character").length'),4);
+  assert.equal(await evaluate('document.querySelector(".launch strong").textContent.trim()'),'The Inferno District');
   await screenshot('selection-desktop');
+  await evaluate('NeonOutlaws.start(0)');
+  await cdp('Input.dispatchKeyEvent',{type:'keyDown',key:'Escape',code:'Escape'});
+  await evaluate('document.getElementById("overlay").hidden=true; NeonOutlaws.state.dialogSeen=true');
+  for(const [name,x] of [['village',500],['banana',1750],['apartments',2850],['courtyard',4680]]){
+    await evaluate(`NeonOutlaws.state.player.x=${x}; NeonOutlaws.state.player.y=514; NeonOutlaws.state.camera=Math.min(4000,Math.max(0,${x}-500)); NeonOutlaws.render()`);
+    await screenshot('inferno-'+name);
+  }
+  await evaluate('NeonOutlaws.back()');
   // Freeze the firing pose for visual checks in both directions.
-  for(const [index,name,weapon,count] of [[0,'siddo','Penis',1],[1,'munna','Ass',5],[2,'amit','Mouth Blast',1],[3,'shantx','Skull Shockwave',1]]){
+  for(const [index,name,weapon,count] of [[0,'siddo','muth 47',1],[1,'munna','paad blast',5],[2,'amit','badbola-18',1],[3,'shantx','bhainsbudhi',1]]){
     await evaluate(`NeonOutlaws.start(${index}); NeonOutlaws.state.dialogSeen=true; NeonOutlaws.state.player.x=600; NeonOutlaws.state.player.y=514; NeonOutlaws.state.camera=250`);
     await cdp('Input.dispatchKeyEvent',{type:'keyDown',key:'Escape',code:'Escape'});
     await evaluate('document.getElementById("overlay").hidden=true; NeonOutlaws.fire(); NeonOutlaws.render()');

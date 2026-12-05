@@ -17,7 +17,8 @@ class Element {
 }
 const document = {getElementById:id=>{if(!elements.has(id))elements.set(id,new Element());return elements.get(id);}, createElement:()=>new Element(), querySelectorAll:()=>[],addEventListener:noop};
 const window = {requestAnimationFrame:noop,addEventListener:noop};
-vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../game.js'),'utf8'),{document,window,Math,Set,console});
+const sandbox=vm.createContext({document,window,Math,Set,console});
+for(const file of ['inferno-scene.js','game.js'])vm.runInContext(fs.readFileSync(path.join(__dirname,'..',file),'utf8'),sandbox);
 const game=window.NeonOutlaws;
 const step=(seconds)=>{for(let t=0;t<seconds;t+=1/120)game.update(1/120);};
 let passed=0;
@@ -38,7 +39,7 @@ test('all four characters spawn, land, fire, and render',()=>{
 test('Siddo fires rapid front-facing waist blasts in both directions',()=>{
   for(const dir of [1,-1]){
     game.start(0);const s=game.state,p=s.player;p.dir=dir;
-    assert.equal(s.char.weapon,'Penis');assert.equal(s.char.type,'front');
+    assert.equal(s.char.weapon,'muth 47');assert.equal(s.char.type,'front');
     game.fire();assert.equal(p.attack,.18);assert.equal(s.bullets.length,1);
     const b=s.bullets[0];assert.equal(b.y,p.y+45);assert.equal(Math.sign(b.vx),dir);
     assert.equal(b.x,p.x+14+dir*46);game.render();
@@ -49,7 +50,7 @@ test('Siddo fires rapid front-facing waist blasts in both directions',()=>{
 test('Munna fires from hip height in both directions, with a timed firing pose',()=>{
   for(const dir of [1,-1]){
     game.start(1);const s=game.state,p=s.player;p.dir=dir;
-    assert.equal(s.char.weapon,'Ass');assert.equal(s.char.type,'butt');
+    assert.equal(s.char.weapon,'paad blast');assert.equal(s.char.type,'butt');
     game.fire();assert.equal(p.attack,.34);
     assert.ok(s.bullets.every(b=>b.y===p.y+43&&Math.sign(b.vx)===dir));
     assert.ok(s.bullets.every(b=>Math.sign(b.x-(p.x+14))===dir));
@@ -92,7 +93,7 @@ test('Siddo front blasts damage and defeat guards',()=>{
 test('Amit fires from his mouth in both directions and resets his jaw pose',()=>{
   for(const dir of [1,-1]){
     game.start(2);const s=game.state,p=s.player;p.dir=dir;
-    assert.equal(s.char.weapon,'Mouth Blast');
+    assert.equal(s.char.weapon,'badbola-18');
     game.fire();assert.equal(p.attack,.22);assert.equal(s.bullets.length,1);
     const b=s.bullets[0];assert.equal(b.type,'plasma');assert.equal(b.y,p.y+19);
     assert.equal(b.x,p.x+14+dir*24);assert.equal(Math.sign(b.vx),dir);
@@ -108,7 +109,7 @@ test('mouth plasma pierces multiple guards',()=>{
 test('ShantX launches forehead shockwaves in both directions with a heavy cooldown',()=>{
   for(const dir of [1,-1]){
     game.start(3);const s=game.state,p=s.player;p.dir=dir;
-    assert.equal(s.char.weapon,'Skull Shockwave');game.fire();assert.equal(p.attack,.4);
+    assert.equal(s.char.weapon,'bhainsbudhi');game.fire();assert.equal(p.attack,.4);
     const b=s.bullets[0];assert.equal(b.type,'headwave');assert.equal(b.x,p.x+14+dir*38);
     assert.equal(b.y,p.y);assert.equal(Math.sign(b.vx),dir);assert.equal(b.h,44);game.render();
     step(.45);assert.equal(p.attack,0);assert.ok(p.cd>0);
@@ -137,6 +138,15 @@ test('all platforms and three gaps can be traversed',()=>{
     const p=s.player;p.x=edge-100;p.y=514;p.vy=0;p.jumps=0;p.ground=true;
     game.keys.add('d');game.jump();step(.25);game.jump();step(.65);game.keys.clear();step(.4);
     assert.ok(p.x>edge+140,`cleared gap at ${edge}`);assert.ok(p.y<600,`landed beyond ${edge}`);
+  }
+});
+test('Inferno route zones and the three lower sandbag ledges work',()=>{
+  assert.deepEqual([0,1500,2800,3900,4800].map(window.InfernoScene.zone),['VILLAGE ENTRANCE','BANANA LANE','APARTMENT ROW','ARCH APPROACH','FOUNTAIN COURT']);
+  for(const x of [1110,2270,3410]){
+    game.start(0);const s=game.state;s.dialogSeen=true;s.enemies=[];
+    Object.assign(s.player,{x,y:430,vy:200,jumps:1});step(.3);
+    assert.equal(s.player.y+s.player.h,515);assert.equal(s.player.ground,true);
+    s.camera=Math.max(0,x-300);game.render();
   }
 });
 console.log(`\n${passed} checks passed.`);

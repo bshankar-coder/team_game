@@ -1,14 +1,16 @@
 # Game of Noobdass
 
-A neon city shooting platformer with four selectable outlaws and four different weapons. Help Ravi free the district and defeat Hacker Hatela.
+A Mediterranean village shooting platformer set in **The Inferno District**, with four selectable outlaws and four different weapons. Help Ravi free the district and defeat Hacker Hatela.
 
-Siddo's weapon is **Penis**, a stylized front-mounted costume cannon. He braces at the hips, leans back, and fires rapid waist-level blasts in the direction he faces.
+The original 2D stage takes visual inspiration from [Counter-Strike 2's Inferno](https://totalcsgo.com/guides/all-cs2-maps): sunny stucco streets, terracotta roofs, green shutters, arches, laundry, chickens, barrels, and a fountain courtyard. Travel through Village Entrance, Banana Lane, Apartment Row, and Arch Approach to reach Hatela in Fountain Court. Crates, balconies, and sandbag ledges form the platforming routes.
 
-Munna's weapon is **Ass**: he turns his head and body around together, leans forward, and shoots a short-range spread of cartoon blast clouds from his backside.
+Siddo's weapon is **muth 47**, a stylized front-mounted costume cannon. He braces at the hips, leans back, and fires rapid waist-level blasts in the direction he faces.
 
-Amit's weapon is **Mouth Blast**: he opens his mouth and fires piercing cyan plasma from his lips.
+Munna's weapon is **paad blast**: he turns his head and body around together, leans forward, and shoots a short-range spread of cartoon blast clouds from his backside.
 
-ShantX's weapon is **Skull Shockwave**: he lowers his head and launches a purple crescent from his forehead. It bursts on impact, damaging nearby enemies. Use the usual fire control (J / click / FIRE) for every character.
+Amit's weapon is **badbola-18**: he opens his mouth and fires piercing cyan plasma from his lips.
+
+ShantX's weapon is **bhainsbudhi**: he lowers his head and launches a purple crescent from his forehead. It bursts on impact, damaging nearby enemies. Use the usual fire control (J / click / FIRE) for every character.
 
 Open **index.html** in a modern browser. No installation or build step is needed. Optional local server: `python -m http.server 8000`, then visit `http://localhost:8000`.
 

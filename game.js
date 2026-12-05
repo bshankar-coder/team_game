@@ -13,10 +13,10 @@
   resizeCanvas();
   window.addEventListener('resize',resizeCanvas);
   const characters = [
-    { name: 'Siddo lauda', role: 'THE RUNNER', weapon: 'Penis', type: 'front', color: '#d4ff58', coat: '#91b731', hair: '#202633', desc: 'Front and centre. Rapid waist blasts.', rate: .13, damage: 12, speed: 330 },
-    { name: 'Munna gaandu', role: 'THE BRUISER', weapon: 'Ass', type: 'butt', color: '#ffae67', coat: '#d47b45', hair: '#372830', desc: 'Turn around. Lean in. Butt-blast.', rate: .55, damage: 14, speed: 295 },
-    { name: 'Amit Bhadwa', role: 'THE TECHIE', weapon: 'Mouth Blast', type: 'plasma', color: '#80d9ff', coat: '#427fa5', hair: '#242039', desc: 'Open wide. Piercing mouth blasts.', rate: .3, damage: 24, speed: 315 },
-    { name: 'ShantX Bhosdi', role: 'THE WILDCARD', weapon: 'Skull Shockwave', type: 'headwave', color: '#ce9dff', coat: '#8762b6', hair: '#282030', desc: 'Head down. Purple waves. Crowd cleared.', rate: .8, damage: 58, speed: 305 }
+    { name: 'Siddo lauda', role: 'THE RUNNER', weapon: 'muth 47', type: 'front', color: '#d4ff58', coat: '#91b731', hair: '#202633', desc: 'Front and centre. Rapid waist blasts.', rate: .13, damage: 12, speed: 330 },
+    { name: 'Munna gaandu', role: 'THE BRUISER', weapon: 'paad blast', type: 'butt', color: '#ffae67', coat: '#d47b45', hair: '#372830', desc: 'Turn around. Lean in. Butt-blast.', rate: .55, damage: 14, speed: 295 },
+    { name: 'Amit Bhadwa', role: 'THE TECHIE', weapon: 'badbola-18', type: 'plasma', color: '#80d9ff', coat: '#427fa5', hair: '#242039', desc: 'Open wide. Piercing mouth blasts.', rate: .3, damage: 24, speed: 315 },
+    { name: 'ShantX Bhosdi', role: 'THE WILDCARD', weapon: 'bhainsbudhi', type: 'headwave', color: '#ce9dff', coat: '#8762b6', hair: '#282030', desc: 'Head down. Purple waves. Crowd cleared.', rate: .8, damage: 58, speed: 305 }
   ];
   const keys = new Set();
   let selected = 0, state = null, mode = 'selection', sound = false, audioCtx;
@@ -167,13 +167,16 @@
       {x:1510,y:455,w:210,h:22},{x:1850,y:370,w:230,h:22},{x:2140,y:470,w:300,h:22},
       {x:2650,y:460,w:210,h:22},{x:2990,y:370,w:220,h:22},{x:3280,y:480,w:290,h:22},
       {x:3770,y:440,w:190,h:22},{x:4100,y:365,w:190,h:22},
-      {x:4460,y:465,w:180,h:22},{x:4840,y:465,w:180,h:22}
+      {x:4460,y:465,w:180,h:22},{x:4840,y:465,w:180,h:22},
+      {x:1090,y:515,w:110,h:18,material:'sandbags'},
+      {x:2250,y:515,w:100,h:18,material:'sandbags'},
+      {x:3390,y:515,w:110,h:18,material:'sandbags'}
     ];
     const enemies = [
       [770,580,670,1010],[1450,580,1280,1690],[1940,370,1870,2050],
       [2030,580,1780,2170],[2720,460,2670,2820],[2880,580,2460,3260],
       [3100,370,3010,3180],[3830,440,3790,3920],[4000,580,3600,4280]
-    ].map(([x,y,left,right],i)=>({x,y:y-46,w:30,h:46,hp:48,maxHp:48,left,right,dir:i%2?1:-1,cd:1+i*.11,flash:0,dead:false}));
+    ].map(([x,y,left,right],i)=>({x,y:y-66,w:30,h:66,hp:48,maxHp:48,left,right,dir:i%2?1:-1,cd:1+i*.11,flash:0,dead:false}));
     return { char:characters[index], player:{x:160,y:490,w:28,h:66,vx:0,vy:0,dir:1,hp:100,ground:false,jumps:0,cd:0,attack:0,inv:0,dash:0,dashCd:0,walk:0,coyote:0},
       platforms,enemies,bullets:[],particles:[],shockwaves:[],pickups:[{x:1570,y:422},{x:2780,y:427},{x:4050,y:550}],
       npc:{x:370,y:514,w:32,h:66}, boss:{x:4860,y:476,w:64,h:104,hp:720,maxHp:720,cd:1.4,phase:0,shield:false,active:false,dead:false,flash:0},
@@ -207,7 +210,7 @@
     if(Math.abs(state.player.x-state.npc.x)>125)return;
     mode='dialog';keys.clear();pointerFire=false;$('dialog').hidden=false;
     $('speaker').textContent='RAVI / DISTRICT RESIDENT';
-    $('dialog-text').textContent=state.mission?'Head east, past the broken rooftops. Hatela’s shield flickers off between attacks. That’s your opening. We’re counting on you!':'Hey! I need your help. Hacker Hatela has taken over our district and turned his drones on us. Get through his guards, reach the hideout to the east, and take him down. Will you help us?';
+    $('dialog-text').textContent=state.mission?'Head east, through Banana Lane and Apartment Row. Hatela’s shield flickers off between attacks. That’s your opening. We’re counting on you!':'Hey! I need your help. Hacker Hatela has taken over the Inferno District and turned his drones on us. Get through his guards, reach the hideout to the east, and take him down. Will you help us?';
     $('dialog-next').textContent=state.mission?'ON MY WAY →':'ACCEPT MISSION →';
     $('dialog-next').focus();
   }
@@ -286,8 +289,8 @@
       e.x+=e.dir*55*dt;if(e.x<e.left){e.x=e.left;e.dir=1;}if(e.x>e.right){e.x=e.right;e.dir=-1;}
       e.cd-=dt;
       if(Math.abs(p.x-e.x)<650&&Math.abs(p.y-e.y)<220&&e.cd<=0){
-        const angle=Math.atan2(p.y+28-(e.y+18),p.x+14-(e.x+15));
-        s.bullets.push({x:e.x+15,y:e.y+18,w:9,h:6,vx:Math.cos(angle)*285,vy:Math.sin(angle)*285,life:2.5,friendly:false,color:'#ff647d'});e.cd=1.65;
+        const angle=Math.atan2(p.y+28-(e.y+24),p.x+14-(e.x+15));
+        s.bullets.push({x:e.x+15,y:e.y+24,w:9,h:6,vx:Math.cos(angle)*285,vy:Math.sin(angle)*285,life:2.5,friendly:false,color:'#ff647d'});e.cd=1.65;
       }
       if(hit(p,e))hurt(15);
     }
@@ -334,35 +337,9 @@
 
   function text(c,value,x,y,size=12,color='#d4e0eb',align='left') {c.fillStyle=color;c.font=`600 ${size}px "DM Sans", Arial, sans-serif`;c.textAlign=align;c.fillText(value,x,y);c.textAlign='left';}
   function background() {
-    const s=state,t=s.time,cam=s.camera;
-    const sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#10192d');sky.addColorStop(.7,'#24364b');sky.addColorStop(1,'#1b2938');ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
-    ctx.fillStyle='#8ad4df';ctx.globalAlpha=.35;ctx.beginPath();ctx.arc(920-cam*.035,112,43,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
-    ctx.fillStyle='#182339';ctx.beginPath();ctx.arc(905-cam*.035,103,42,0,Math.PI*2);ctx.fill();
-    for(let layer=0;layer<3;layer++){
-      const factor=[.12,.28,.48][layer],base=[480,530,580][layer],width=[125,170,220][layer];
-      for(let i=-2;i<Math.ceil(WORLD/width)+3;i++){
-        const bx=i*width-cam*factor; if(bx>W+width||bx<-width)continue;
-        const bh=100+((i*97+layer*61)%230+230)%230;
-        ctx.fillStyle=['#172337','#1a2a3e','#1c2e40'][layer];ctx.fillRect(bx,base-bh,width-12,bh);
-        ctx.fillStyle=['#27384b','#2e4457','#354e5d'][layer];ctx.fillRect(bx,base-bh,width-12,3);
-        for(let r=0;r<bh/24-1;r++)for(let col=0;col<4;col++){
-          if((i*7+r*3+col*11)%5===0)continue;
-          ctx.fillStyle=(i+r+col)%4===0?'#b0925a55':'#5c9caa33';ctx.fillRect(bx+14+col*23,base-bh+16+r*24,8,10);
-        }
-        if(layer===1 && i%3===0){ctx.fillStyle='#e886a077';ctx.fillRect(bx+14,base-bh+40,40,65);text(ctx,'電',bx+21,base-bh+64,21,'#ffb4d0');text(ctx,'脳',bx+21,base-bh+91,21,'#ffb4d0');}
-        if(layer===2&&i%4===0){ctx.fillStyle='#51cecd77';ctx.fillRect(bx+20,base-bh+35,102,22);text(ctx,'NIGHT MARKET',bx+27,base-bh+50,10,'#a0ffeb');}
-      }
-    }
-    ctx.strokeStyle='#8ed4ef14';ctx.lineWidth=1;
-    for(let i=0;i<45;i++){const x=(i*79+t*90)%W,y=(i*113+t*270)%H;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-5,y+15);ctx.stroke();}
+    window.InfernoScene.background(ctx,{width:W,height:H,camera:state.camera,time:state.time});
   }
-  function drawPlatform(p) {
-    ctx.fillStyle=p.h>30?'#172331':'#273a49';ctx.fillRect(p.x,p.y,p.w,p.h);
-    ctx.fillStyle='#526979';ctx.fillRect(p.x,p.y,p.w,5);ctx.fillStyle='#91c8bc';ctx.fillRect(p.x,p.y,p.w,2);
-    ctx.fillStyle='#314656';ctx.fillRect(p.x,p.y+8,p.w,4);
-    if(p.h>30){for(let x=p.x+15;x<p.x+p.w;x+=50){ctx.fillStyle='#263544';ctx.fillRect(x,p.y+25,35,12);ctx.fillRect(x+20,p.y+55,35,12);}ctx.fillStyle='#0d1823';ctx.fillRect(p.x,p.y+92,p.w,18);}
-    else{ctx.fillStyle='#111d2a';ctx.fillRect(p.x+12,p.y+22,9,22);ctx.fillRect(p.x+p.w-21,p.y+22,9,22);}
-  }
+  function drawPlatform(platform) {window.InfernoScene.platform(ctx,platform);}
   function drawBoss(b) {
     if(b.dead)return;
     const glow=ctx.createRadialGradient(b.x+32,b.y+45,10,b.x+32,b.y+45,100);glow.addColorStop(0,'#c765ff25');glow.addColorStop(1,'#c765ff00');ctx.fillStyle=glow;ctx.fillRect(b.x-70,b.y-60,205,205);
@@ -378,6 +355,7 @@
   }
   function hud() {
     const s=state,p=s.player;
+    ctx.fillStyle='#27291fdd';ctx.fillRect(0,H-48,W,48);
     ctx.fillStyle='#101b2aeb';ctx.fillRect(22,22,280,85);ctx.fillStyle=s.char.color;ctx.fillRect(22,22,3,85);
     text(ctx,s.char.name.toUpperCase(),40,46,14,'#ecf0e7');text(ctx,'HP',40,71,9,'#8fa2b5');
     ctx.fillStyle='#303c4d';ctx.fillRect(65,61,170,10);ctx.fillStyle=p.hp>30?s.char.color:'#ff647d';ctx.fillRect(65,61,170*p.hp/100,10);text(ctx,String(p.hp),267,71,11,'#dce6e9','right');
@@ -385,9 +363,9 @@
     const missionX=W-385;
     ctx.fillStyle='#101b2adf';ctx.fillRect(missionX,22,363,67);
     text(ctx,s.mission?'MISSION / DEFEAT HACKER HATELA':'MISSION / FIND THE DISTRICT RESIDENT',missionX+18,46,11,'#d4ff58');
-    text(ctx,s.boss.active?'HIDEOUT REACHED · WATCH THE SHIELD':s.mission?'MOVE EAST → REACH THE HIDEOUT':'MOVE RIGHT → TALK TO RAVI',missionX+18,69,10,'#a5b7c8');
+    text(ctx,s.boss.active?'FOUNTAIN COURT REACHED · WATCH THE SHIELD':s.mission?'MOVE EAST → REACH THE FOUNTAIN COURT':'MOVE RIGHT → TALK TO RAVI',missionX+18,69,10,'#a5b7c8');
     text(ctx,`SCORE ${String(s.score).padStart(5,'0')}`,W-28,H-25,12,'#bdd0dc','right');
-    text(ctx,'NEON DISTRICT / SECTOR 07',27,H-25,10,'#7d9aaf');
+    text(ctx,`INFERNO DISTRICT / ${window.InfernoScene.zone(p.x)}`,27,H-25,10,'#7d9aaf');
     const progress=clamp(p.x/(WORLD-300),0,1);ctx.fillStyle='#304353';ctx.fillRect(W/2-120,H-30,240,3);ctx.fillStyle=s.char.color;ctx.fillRect(W/2-120,H-30,240*progress,3);
     if(s.boss.active&&!s.boss.dead){
       const bx=W<900?22:340,by=W<900?120:24;
@@ -396,7 +374,7 @@
       ctx.fillStyle='#382944';ctx.fillRect(bx+15,by+34,400,10);ctx.fillStyle='#c68aff';ctx.fillRect(bx+15,by+34,400*Math.max(0,s.boss.hp/s.boss.maxHp),10);
     }
     if(s.checkpointMessage>0){const y=W<900?195:120;ctx.fillStyle='#132531e8';ctx.fillRect(W/2-160,y,320,44);text(ctx,'CHECKPOINT / HATELA’S HIDEOUT',W/2,y+27,12,'#d4ff58','center');}
-    if(s.time<8&&p.x<260){ctx.fillStyle='#142334e8';ctx.fillRect(50,380,310,68);text(ctx,'WELCOME TO THE DISTRICT',68,404,11,'#d4ff58');text(ctx,'A / D to move · Space to jump · J to fire',68,430,12,'#c1d4e1');}
+    if(s.time<8&&p.x<260){ctx.fillStyle='#142334e8';ctx.fillRect(50,380,310,68);text(ctx,'WELCOME TO INFERNO',68,404,11,'#d4ff58');text(ctx,'A / D to move · Space to jump · J to fire',68,430,12,'#c1d4e1');}
   }
   function render() {
     if(!state)return;
@@ -404,26 +382,21 @@
     ctx.save();background();
     if(s.shake>0)ctx.translate(rand(-s.shake,s.shake),rand(-s.shake,s.shake));
     ctx.save();ctx.translate(-Math.round(s.camera),0);
-    // City props and environmental storytelling.
-    for(const x of [90,590,1390,2570,3650,4320]){
-      ctx.fillStyle='#314456';ctx.fillRect(x,345,6,235);ctx.fillRect(x,342,66,5);ctx.fillStyle='#ffe5a0';ctx.fillRect(x+52,347,17,6);
-      const beam=ctx.createLinearGradient(0,350,0,580);beam.addColorStop(0,'#ffe6a017');beam.addColorStop(1,'#ffe6a000');ctx.fillStyle=beam;ctx.beginPath();ctx.moveTo(x+52,350);ctx.lineTo(x-20,580);ctx.lineTo(x+140,580);ctx.lineTo(x+70,350);ctx.fill();
-    }
-    ctx.fillStyle='#182132';ctx.fillRect(4490,170,620,410);ctx.fillStyle='#385069';ctx.fillRect(4490,170,620,10);
-    ctx.strokeStyle='#8a58a6';ctx.lineWidth=2;ctx.strokeRect(4625,235,350,60);text(ctx,'H A T E L A   S Y S T E M S',4800,272,16,'#d29bef','center');
-    for(let i=0;i<7;i++){ctx.fillStyle=i%2?'#b27ec51a':'#8bcddd18';ctx.fillRect(4530+i*80,320,44,200);}
+    window.InfernoScene.world(ctx,s,W);
     for(const platform of s.platforms)if(platform.x<s.camera+W+50&&platform.x+platform.w>s.camera-50)drawPlatform(platform);
-    // Mark the dangerous gaps with caution stripes.
-    for(const x of [1050,2190,3320]){ctx.fillStyle='#e2b65f';ctx.fillRect(x,FLOOR-8,25,8);text(ctx,'GAP',x-5,FLOOR-18,9,'#e2b65f');}
+    // Broken cobblestones remain dangerous, with sandbag ledges as a lower route.
+    for(const x of [1050,2190,3320]){ctx.fillStyle='#925333';ctx.fillRect(x,FLOOR-8,25,8);text(ctx,'GAP',x-5,FLOOR-18,9,'#70402c');}
     const npcChar={coat:'#a27b59',color:'#ffdb94',hair:'#302825',type:'none'};
     drawPerson(ctx,s.npc.x+15,s.npc.y+22,1,npcChar,1,0,false);
+    ctx.fillStyle='#353a2ce8';ctx.fillRect(s.npc.x-13,s.npc.y-36,56,22);
     text(ctx,'RAVI',s.npc.x+15,s.npc.y-21,10,'#ffe1a5','center');
     const near=Math.abs(p.x-s.npc.x)<125;
+    ctx.fillStyle='#353a2ce8';ctx.fillRect(s.npc.x-65,s.npc.y-61,160,23);
     text(ctx,s.mission?(near?'[ E ] TALK':'THANK YOU, OUTLAW'):near?'[ E ] TALK':'I NEED YOUR HELP!',s.npc.x+15,s.npc.y-45+Math.sin(s.time*3)*3,11,s.mission?'#96afbd':'#d4ff58','center');
     for(const item of s.pickups)if(!item.used){const y=item.y+Math.sin(s.time*3)*4;ctx.fillStyle='#174638';ctx.fillRect(item.x-12,y-12,24,24);ctx.strokeStyle='#79efb2';ctx.strokeRect(item.x-12,y-12,24,24);ctx.fillStyle='#9effc4';ctx.fillRect(item.x-3,y-8,6,16);ctx.fillRect(item.x-8,y-3,16,6);}
     for(const e of s.enemies){if(e.dead||e.x<s.camera-70||e.x>s.camera+W+70)continue;
       const enemyChar={coat:e.flash>0?'#fff':'#785066',color:'#ff7990',hair:'#231e30',type:'carbine'};
-      drawPerson(ctx,e.x+15,e.y+22,.95,enemyChar,p.x>e.x?1:-1,s.time*6);
+      drawPerson(ctx,e.x+15,e.y+24,.95,enemyChar,p.x>e.x?1:-1,s.time*6);
       ctx.fillStyle='#263242';ctx.fillRect(e.x-4,e.y-12,40,3);ctx.fillStyle='#ed839e';ctx.fillRect(e.x-4,e.y-12,40*Math.max(0,e.hp/e.maxHp),3);
     }
     drawBoss(s.boss);
@@ -443,7 +416,7 @@
     for(const part of s.particles){ctx.globalAlpha=Math.min(1,part.life*3);ctx.fillStyle=part.color;ctx.fillRect(part.x,part.y,part.size,part.size);}ctx.globalAlpha=1;
     ctx.restore();hud();
     // A subtle vignette keeps the action readable.
-    const vignette=ctx.createRadialGradient(W/2,H/2,H*.35,W/2,H/2,W*.65);vignette.addColorStop(0,'#0000');vignette.addColorStop(1,'#03081066');ctx.fillStyle=vignette;ctx.fillRect(0,0,W,H);
+    const vignette=ctx.createRadialGradient(W/2,H/2,H*.35,W/2,H/2,W*.65);vignette.addColorStop(0,'#0000');vignette.addColorStop(1,'#4a311a20');ctx.fillStyle=vignette;ctx.fillRect(0,0,W,H);
     ctx.restore();
   }
   function frame(time) {

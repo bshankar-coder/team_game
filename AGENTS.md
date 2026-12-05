@@ -2,18 +2,22 @@
 
 ## Product
 Build a shooting platformer called **Game of Noobdass**. The four selectable characters must retain these user-requested names:
-- Siddo lauda — Penis (rapid front-facing waist blasts). A stylized costume cannon sits at the front of his trousers; he braces his hands at his hips and leans back when firing. Projectiles originate at the waist, with the same left/right controls as the other characters. No handheld gun; the selection portrait shows his firing pose.
-- Munna gaandu — Ass (five close-range butt-blast clouds). He turns his head and body away from the firing direction together, leans forward, and fires from his clothed backside. His head stays aligned with his leaning body, without looking over his shoulder. No handheld gun; this pose also appears in his selection portrait. Movement and firing directions retain the same controls as the other characters.
-- Amit Bhadwa — Mouth Blast (piercing energy bolts). He opens his mouth, pushes his head forward, and fires cyan plasma from his lips at face height. His hands stay down, with no handheld rifle. His selection portrait shows the mouth-blast pose. Preserve the plasma projectile's ability to pierce multiple enemies.
-- ShantX Bhosdi — Skull Shockwave (explosive area damage). He lowers his head and leans forward to launch a purple crescent shockwave from his forehead. It bursts into an expanding purple ring on impact and damages nearby enemies. No handheld gun; his selection portrait shows the headbutt pose. Keep the slower, heavier attack distinct from the other three characters.
+- Siddo lauda — muth 47 (rapid front-facing waist blasts). A stylized costume cannon sits at the front of his trousers; he braces his hands at his hips and leans back when firing. Projectiles originate at the waist, with the same left/right controls as the other characters. No handheld gun; the selection portrait shows his firing pose.
+- Munna gaandu — paad blast (five close-range butt-blast clouds). He turns his head and body away from the firing direction together, leans forward, and fires from his clothed backside. His head stays aligned with his leaning body, without looking over his shoulder. No handheld gun; this pose also appears in his selection portrait. Movement and firing directions retain the same controls as the other characters.
+- Amit Bhadwa — badbola-18 (piercing energy bolts). He opens his mouth, pushes his head forward, and fires cyan plasma from his lips at face height. His hands stay down, with no handheld rifle. His selection portrait shows the mouth-blast pose. Preserve the plasma projectile's ability to pierce multiple enemies.
+- ShantX Bhosdi — bhainsbudhi (explosive area damage). He lowers his head and leans forward to launch a purple crescent shockwave from his forehead. It bursts into an expanding purple ring on impact and damages nearby enemies. No handheld gun; his selection portrait shows the headbutt pose. Keep the slower, heavier attack distinct from the other three characters.
 
-Level 1 is the Neon District. An NPC named Ravi asks the player for help defeating **Hacker Hatela**, the final villain. The prototype includes the mission conversation, combat encounters, traversal, and a final boss battle.
+Level 1 is the Inferno District. An NPC named Ravi asks the player for help defeating **Hacker Hatela**, the final villain. The prototype includes the mission conversation, combat encounters, traversal, and a final boss battle.
+
+## Level art and route
+The user requested a stage inspired by Counter-Strike 2's Inferno. Use original 2D canvas art: sunlit Mediterranean village architecture, terracotta roofs, weathered warm stucco, green shutters, arched doors, a bell tower, laundry, chickens, blue barrels, crates, sandbags, and a fountain courtyard. The route runs through Village Entrance, Banana Lane, Apartment Row, Arch Approach, then Fountain Court for Hatela's boss encounter. Elevated crates and balconies provide the upper route; sandbag ledges help cross the three broken-pavement gaps. Keep platforms aligned with the collision geometry. The selection interface retains its dark styling.
 
 ## Implementation
 - Standalone HTML/CSS/JavaScript canvas game; no build step or installed dependencies.
 - `index.html`: character selection, game shell, accessible DOM dialogs and controls.
 - `style.css`: responsive interface and character cards.
 - `game.js`: character data, canvas artwork, simulation, input, enemies, boss, audio and UI.
+- `inferno-scene.js`: original Mediterranean scenery, village landmarks, platform materials, and route zones. Load before `game.js`.
 - `tests/smoke.cjs`: Node smoke tests using lightweight browser stubs.
 - `tests/browser.cjs`: real browser checks and screenshots with installed Chrome/Edge, using Node's built-in WebSocket and HTTP APIs.
 - Run by opening `index.html`, or serve this directory with `python -m http.server 8000`.

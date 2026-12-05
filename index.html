@@ -11,20 +11,21 @@
   <main>
     <header class="topbar"><a class="brand" href="./"><span class="brand-icon">G/</span> Game of Noobdass</a><span class="build">THE HATELA PROTOCOL <b>VOL. 01</b></span><button id="sound" aria-label="Enable sound">SOUND OFF</button></header>
     <section id="selection">
-      <div class="intro"><div class="eyebrow"><span></span> SIDE-SCROLLING MAYHEM</div><h1>FOUR CHUTIAS.<br>ONE <em>GANDWAA.</em></h1><p>Hatela has hijacked the Inerno. Pick your noobda,<br class="desktop"> grab your boobs, and take inferno back</p></div>
-      <div class="section-label"><span>01 / CHOOSE YOUR OUTLAW</span><span>4 CHARACTERS · 4 WEAPONS</span></div>
+      <div class="intro"><div class="eyebrow"><span></span> SIDE-SCROLLING MAYHEM</div><h1>FOUR CHUTIAS.<br>ONE <em>GANDWAA.</em></h1><p>Hatela has hijacked the Inferno. Pick your noobda,<br class="desktop"> grab your boobs, and take inferno back</p></div>
+      <div class="section-label"><span>01 / CHOOSE YOUR NOOBDA</span><span>4 CHARACTERS · 4 WEAPONS</span></div>
       <div class="characters" id="characters"></div>
-      <div class="launch"><div><span class="tiny">YOUR NEXT STOP</span><strong><i></i> The Neon District</strong><p>A stranger needs your help. A hacker wants you dead.</p></div><button id="start" class="primary">ENTER THE DISTRICT <span>↗</span></button></div>
+      <div class="launch"><div><span class="tiny">YOUR NEXT STOP</span><strong><i></i> The Inferno District</strong><p>A stranger needs your help. A hacker wants you dead.</p></div><button id="start" class="primary">ENTER THE DISTRICT <span>↗</span></button></div>
       <div class="controls"><span><kbd>A</kbd><kbd>D</kbd> MOVE</span><span><kbd>SPACE</kbd> JUMP / DOUBLE JUMP</span><span><kbd>J</kbd> FIRE</span><span><kbd>SHIFT</kbd> DASH</span><span><kbd>E</kbd> INTERACT</span></div>
     </section>
     <section id="game-screen" hidden>
-      <div class="game-heading"><div><span class="eyebrow">LEVEL 01</span><h2>THE NEON DISTRICT</h2></div><button id="back">← CHANGE OUTLAW</button></div>
+      <div class="game-heading"><div><span class="eyebrow">LEVEL 01</span><h2>THE INFERNO DISTRICT</h2></div><button id="back">← CHANGE OUTLAW</button></div>
       <div class="game-wrap"><canvas id="game" width="1200" height="675" tabindex="0" aria-label="Game of Noobdass platformer. Move with A and D, jump with Space, fire with J, interact with E, pause with Escape."></canvas><div id="dialog" hidden><span id="speaker"></span><p id="dialog-text"></p><button id="dialog-next" class="primary">LET'S DO THIS →</button></div><div id="overlay" hidden><div class="eyebrow" id="overlay-tag"></div><h2 id="overlay-title"></h2><p id="overlay-text"></p><button id="resume" class="primary">BACK IN ACTION →</button><button id="switch-character">CHOOSE ANOTHER OUTLAW</button></div></div>
       <div class="game-footer"><span id="weapon-label"></span><span>J / CLICK: FIRE · E: TALK · ESC: PAUSE · R: RESTART</span></div>
       <div class="touch-controls" aria-label="Touch controls"><button data-key="a" aria-label="Move left">◀</button><button data-key="d" aria-label="Move right">▶</button><button data-key=" " aria-label="Jump">JUMP</button><button data-key="j" aria-label="Fire">FIRE</button><button data-key="shift" aria-label="Dash">DASH</button><button data-key="e" aria-label="Interact">TALK</button></div>
     </section>
     <footer><span>BUILT FOR A LITTLE CHAOS.</span><span>A PLATFORMER IN FOUR FLAVOURS <i>✳</i></span></footer>
   </main>
+  <script src="inferno-scene.js"></script>
   <script src="game.js"></script>
 </body>
 </html>
