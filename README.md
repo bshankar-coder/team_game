@@ -6,7 +6,9 @@ Siddo's weapon is **Penis**, a stylized front-mounted costume cannon. He braces 
 
 Munna's weapon is **Ass**: he turns his head and body around together, leans forward, and shoots a short-range spread of cartoon blast clouds from his backside.
 
-Amit's weapon is **Mouth Blast**: he opens his mouth and fires piercing cyan plasma from his lips. Use the usual fire control (J / click / FIRE) for every character.
+Amit's weapon is **Mouth Blast**: he opens his mouth and fires piercing cyan plasma from his lips.
+
+ShantX's weapon is **Skull Shockwave**: he lowers his head and launches a purple crescent from his forehead. It bursts on impact, damaging nearby enemies. Use the usual fire control (J / click / FIRE) for every character.
 
 Open **index.html** in a modern browser. No installation or build step is needed. Optional local server: `python -m http.server 8000`, then visit `http://localhost:8000`.
 

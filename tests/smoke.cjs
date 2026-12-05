@@ -105,10 +105,22 @@ test('mouth plasma pierces multiple guards',()=>{
   s.player.x=300;s.player.y=514;game.fire();step(.25);
   assert.ok(s.enemies.every(e=>e.hp<48));
 });
-test('rocket explosion damages nearby guards',()=>{
+test('ShantX launches forehead shockwaves in both directions with a heavy cooldown',()=>{
+  for(const dir of [1,-1]){
+    game.start(3);const s=game.state,p=s.player;p.dir=dir;
+    assert.equal(s.char.weapon,'Skull Shockwave');game.fire();assert.equal(p.attack,.4);
+    const b=s.bullets[0];assert.equal(b.type,'headwave');assert.equal(b.x,p.x+14+dir*38);
+    assert.equal(b.y,p.y);assert.equal(Math.sign(b.vx),dir);assert.equal(b.h,44);game.render();
+    step(.45);assert.equal(p.attack,0);assert.ok(p.cd>0);
+    const remaining=s.bullets.length;game.fire();assert.equal(s.bullets.length,remaining);game.render();
+  }
+});
+test('head shockwave impact damages nearby guards and creates an expanding ring',()=>{
   game.start(3);const s=game.state;s.dialogSeen=true;s.enemies=s.enemies.slice(0,2);
   s.enemies.forEach((e,i)=>{e.x=400+i*50;e.left=e.x;e.right=e.x;});s.player.x=300;s.player.y=514;
   game.fire();step(.25);assert.ok(s.enemies.every(e=>e.hp<48));
+  assert.equal(s.shockwaves.length,1);assert.ok(s.shockwaves[0].radius>8);game.render();
+  step(.4);assert.equal(s.shockwaves.length,0);
 });
 test('boss checkpoint, shield phases, win, and checkpoint retry work',()=>{
   game.start(0);const s=game.state;s.dialogSeen=true;s.player.x=4400;s.player.y=514;game.update(1/120);

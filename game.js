@@ -16,7 +16,7 @@
     { name: 'Siddo lauda', role: 'THE RUNNER', weapon: 'Penis', type: 'front', color: '#d4ff58', coat: '#91b731', hair: '#202633', desc: 'Front and centre. Rapid waist blasts.', rate: .13, damage: 12, speed: 330 },
     { name: 'Munna gaandu', role: 'THE BRUISER', weapon: 'Ass', type: 'butt', color: '#ffae67', coat: '#d47b45', hair: '#372830', desc: 'Turn around. Lean in. Butt-blast.', rate: .55, damage: 14, speed: 295 },
     { name: 'Amit Bhadwa', role: 'THE TECHIE', weapon: 'Mouth Blast', type: 'plasma', color: '#80d9ff', coat: '#427fa5', hair: '#242039', desc: 'Open wide. Piercing mouth blasts.', rate: .3, damage: 24, speed: 315 },
-    { name: 'ShantX Bhosdi', role: 'THE WILDCARD', weapon: 'Riot Rocket', type: 'rocket', color: '#ce9dff', coat: '#8762b6', hair: '#282030', desc: 'Big rockets. Bigger splash damage.', rate: .8, damage: 58, speed: 305 }
+    { name: 'ShantX Bhosdi', role: 'THE WILDCARD', weapon: 'Skull Shockwave', type: 'headwave', color: '#ce9dff', coat: '#8762b6', hair: '#282030', desc: 'Head down. Purple waves. Crowd cleared.', rate: .8, damage: 58, speed: 305 }
   ];
   const keys = new Set();
   let selected = 0, state = null, mode = 'selection', sound = false, audioCtx;
@@ -50,10 +50,11 @@
     c.fillStyle = '#060b13'; c.fillRect(-12,36,13,8); c.fillRect(5,36,13,8);
     const stride = Math.sin(frame)*5;
     c.fillStyle = '#263747'; c.fillRect(-10,21,10,17+stride); c.fillRect(4,21,10,17-stride);
-    const front=char.type==='front', mouth=char.type==='plasma', firing=front&&attack>0;
+    const front=char.type==='front', mouth=char.type==='plasma', head=char.type==='headwave', firing=front&&attack>0;
     // Siddo braces at the hips and leans back as the front-mounted cannon fires.
     c.save();
     if(firing){c.translate(0,18);c.rotate(-.14);c.translate(0,-18);}
+    if(head&&attack>0){c.translate(0,18);c.rotate(.55);c.translate(0,-18);}
     c.fillStyle = char.coat; c.fillRect(-13,-5,28,29); c.fillRect(-18,-2,7,21);
     c.fillStyle = '#161f2c'; c.fillRect(-5,-5,8,26); c.fillRect(-13,19,28,4);
     c.fillStyle = char.color; c.fillRect(-10,0,3,9); c.fillRect(5,15,6,3);
@@ -62,6 +63,14 @@
     c.fillStyle = '#c68d71'; c.fillRect(-9,-24,22,20); c.fillRect(9,-13,7,7);
     c.fillStyle = char.hair; c.fillRect(-12,-29,26,10); c.fillRect(-12,-22,5,12); c.fillRect(-7,-31,15,4);
     c.fillStyle = '#101927'; c.fillRect(-1,-17,16,6); c.fillStyle=char.color; c.fillRect(1,-16,12,2);
+    if(head){
+      c.fillStyle='#534465';c.fillRect(-10,-22,24,5);
+      c.fillStyle=attack>0?'#f4dfff':char.color;c.fillRect(9,-23,7,7);
+      if(attack>0){
+        c.strokeStyle=char.color;c.lineWidth=3;c.beginPath();c.arc(17,-20,12,-1.1,1.1);c.stroke();
+        c.strokeStyle='#f4dfff';c.lineWidth=2;c.beginPath();c.moveTo(17,-22);c.lineTo(26,-25);c.moveTo(17,-18);c.lineTo(26,-15);c.stroke();
+      }
+    }
     if(mouth){
       // Jaw opens at the front of the face; the cyan blast starts at the lips.
       c.fillStyle='#b47c66';c.fillRect(7,-6,9,attack>0?10:6);
@@ -73,11 +82,10 @@
     }
     c.restore();
     c.fillStyle='#d6a083';
-    if(front||mouth){c.fillRect(-17,7,7,12);c.fillRect(9,7,7,12);}else c.fillRect(0,3,21,7);
-    if (gun&&!front&&!mouth) {
+    if(front||mouth||head){c.fillRect(-17,7,7,12);c.fillRect(9,7,7,12);}else c.fillRect(0,3,21,7);
+    if (gun&&!front&&!mouth&&!head) {
       c.fillStyle='#101722';c.fillRect(15,-1,30,10);c.fillRect(24,7,6,10);
       c.fillStyle='#6f8090';c.fillRect(19,0,29,4);c.fillStyle=char.color;c.fillRect(23,2,9,3);
-      if(char.type==='rocket'){c.fillStyle='#4c586d';c.fillRect(12,-5,39,15);c.fillStyle=char.color;c.fillRect(45,-5,6,15);}
     }
     c.restore();
     if(front)drawFrontCannon(c,char,attack);
@@ -147,7 +155,7 @@
       c.fillStyle=char.color;c.globalAlpha=.15;c.beginPath();c.arc(140,101,62,0,Math.PI*2);c.fill();c.globalAlpha=1;
       c.strokeStyle=char.color;c.globalAlpha=.25;c.strokeRect(82,40,116,130);c.globalAlpha=1;
       c.fillStyle='#07121c88';c.beginPath();c.ellipse(142,170,64,7,0,0,Math.PI*2);c.fill();
-      drawPerson(c,133,102,2.15,char,1,0,true,char.type==='butt'?.34:char.type==='front'?.18:char.type==='plasma'?.22:0);
+      drawPerson(c,133,102,2.15,char,1,0,true,char.type==='butt'?.34:char.type==='front'?.18:char.type==='plasma'?.22:char.type==='headwave'?.4:0);
     });
   }
 
@@ -167,7 +175,7 @@
       [3100,370,3010,3180],[3830,440,3790,3920],[4000,580,3600,4280]
     ].map(([x,y,left,right],i)=>({x,y:y-46,w:30,h:46,hp:48,maxHp:48,left,right,dir:i%2?1:-1,cd:1+i*.11,flash:0,dead:false}));
     return { char:characters[index], player:{x:160,y:490,w:28,h:66,vx:0,vy:0,dir:1,hp:100,ground:false,jumps:0,cd:0,attack:0,inv:0,dash:0,dashCd:0,walk:0,coyote:0},
-      platforms,enemies,bullets:[],particles:[],pickups:[{x:1570,y:422},{x:2780,y:427},{x:4050,y:550}],
+      platforms,enemies,bullets:[],particles:[],shockwaves:[],pickups:[{x:1570,y:422},{x:2780,y:427},{x:4050,y:550}],
       npc:{x:370,y:514,w:32,h:66}, boss:{x:4860,y:476,w:64,h:104,hp:720,maxHp:720,cd:1.4,phase:0,shield:false,active:false,dead:false,flash:0},
       camera:0,time:0,kills:0,mission:false,checkpoint:false,checkpointMessage:0,shake:0,score:0,won:false,dialogSeen:false };
   }
@@ -216,26 +224,28 @@
     if(enemy.hp<=0){enemy.dead=true;state.score+=enemy===state.boss?1500:100;particles(enemy.x+enemy.w/2,enemy.y+enemy.h/2,'#ffb972',25,240);tone(90,.2,'sawtooth');if(enemy!==state.boss)state.kills++;}
   }
   function explode(b) {
-    particles(b.x,b.y,'#ffb267',28,260);state.shake=7;tone(70,.25,'sawtooth',.06);
+    const x=b.x+b.w/2,y=b.y+b.h/2;
+    particles(x,y,b.color,28,260);state.shake=7;tone(70,.25,'sawtooth',.06);
+    state.shockwaves.push({x,y,radius:8,life:.35,color:b.color});
     [...state.enemies,state.boss].forEach(enemy=>{
       if(!enemy.dead && (enemy!==state.boss||enemy.active)){
-        const dist=Math.hypot(enemy.x+enemy.w/2-b.x,enemy.y+enemy.h/2-b.y);
+        const dist=Math.hypot(enemy.x+enemy.w/2-x,enemy.y+enemy.h/2-y);
         if(dist<130)enemyDamage(enemy,state.char.damage*(1-dist/200));
       }
     });
   }
   function fire() {
     const p=state.player,c=state.char;
-    if(p.cd>0)return;p.cd=c.rate;p.attack=c.type==='front'?.18:c.type==='plasma'?.22:.34;
-    const butt=c.type==='butt', front=c.type==='front', mouth=c.type==='plasma', count=butt?5:1;
-    const originX=p.x+14+p.dir*(butt?33:front?46:mouth?24:35), originY=p.y+(butt?43:front?45:mouth?19:32);
+    if(p.cd>0)return;p.cd=c.rate;p.attack=c.type==='front'?.18:c.type==='plasma'?.22:c.type==='headwave'?.4:.34;
+    const butt=c.type==='butt', front=c.type==='front', mouth=c.type==='plasma', head=c.type==='headwave', count=butt?5:1;
+    const originX=p.x+14+p.dir*(butt?33:front?46:mouth?24:head?38:35), originY=p.y+(butt?43:front?45:mouth?19:head?0:32);
     for(let i=0;i<count;i++){
       const angle=butt?(i-2)*.105:0;
-      const speed=butt?620:c.type==='rocket'?480:c.type==='plasma'?740:900;
-      state.bullets.push({x:originX,y:originY,w:c.type==='rocket'?18:butt?16:12,h:butt?12:c.type==='rocket'?10:5,vx:Math.cos(angle)*speed*p.dir,vy:Math.sin(angle)*speed,life:butt?.48:1.4,friendly:true,type:c.type,damage:c.damage,color:butt?'#c8de74':c.color,hit:new Set()});
+      const speed=butt?620:head?480:mouth?740:900;
+      state.bullets.push({x:originX,y:originY,w:head?24:butt?16:12,h:butt?12:head?44:5,vx:Math.cos(angle)*speed*p.dir,vy:Math.sin(angle)*speed,life:butt?.48:1.4,friendly:true,type:c.type,damage:c.damage,color:butt?'#c8de74':c.color,hit:new Set()});
     }
-    particles(originX,originY,butt?'#c8de74':c.color,butt?14:4,butt?100:65);
-    tone(butt?65:front?320:c.type==='rocket'?95:c.type==='plasma'?550:240,butt?.16:.07,butt?'sawtooth':front?'triangle':'square');
+    particles(originX,originY+(head?22:0),butt?'#c8de74':c.color,butt?14:head?12:4,butt?100:65);
+    tone(butt?65:front?320:head?90:mouth?550:240,head?.18:butt?.16:.07,butt||head?'sawtooth':front?'triangle':'square');
   }
   function hurt(amount) {
     const p=state.player;if(p.inv>0||mode!=='playing')return;
@@ -300,22 +310,24 @@
     for(const bullet of s.bullets){
       if(bullet.life<=0)continue;
       bullet.life-=dt;bullet.x+=bullet.vx*dt;bullet.y+=bullet.vy*dt;
-      if(bullet.type==='rocket'&&Math.random()<.4)particles(bullet.x,bullet.y,'#ffa766',1,30);
+      if(bullet.type==='headwave'&&Math.random()<.4)particles(bullet.x+bullet.w/2,bullet.y+bullet.h/2,bullet.color,1,30);
       if(bullet.friendly){
         for(const target of [...s.enemies,...(b.active?[b]:[])]){
           if(target.dead||bullet.hit.has(target)||!hit(bullet,target))continue;
           bullet.hit.add(target);
-          if(bullet.type==='rocket'){explode(bullet);bullet.life=0;break;}
+          if(bullet.type==='headwave'){explode(bullet);bullet.life=0;break;}
           enemyDamage(target,bullet.damage);
           if(bullet.type!=='plasma'){bullet.life=0;break;}
         }
       }else if(hit(bullet,p)){hurt(12);bullet.life=0;}
-      if(bullet.life>0&&s.platforms.some(platform=>hit(bullet,platform))){if(bullet.type==='rocket')explode(bullet);bullet.life=0;}
+      if(bullet.life>0&&s.platforms.some(platform=>hit(bullet,platform))){if(bullet.type==='headwave')explode(bullet);bullet.life=0;}
     }
     s.bullets=s.bullets.filter(b=>b.life>0&&b.x>-50&&b.x<WORLD+50);
     for(const item of s.pickups){if(!item.used&&hit(p,{x:item.x-12,y:item.y-12,w:24,h:24})&&p.hp<100){item.used=true;p.hp=Math.min(100,p.hp+30);particles(item.x,item.y,'#9bffbb',15);tone(650,.18,'sine');}}
     for(const part of s.particles){part.life-=dt;part.x+=part.vx*dt;part.y+=part.vy*dt;part.vy+=250*dt;}
     s.particles=s.particles.filter(part=>part.life>0);
+    for(const wave of s.shockwaves){wave.life-=dt;wave.radius+=360*dt;}
+    s.shockwaves=s.shockwaves.filter(wave=>wave.life>0);
     s.camera+= (clamp(p.x-W*.35,0,WORLD-W)-s.camera)*Math.min(1,dt*7);
     if(b.dead&&!s.won&&mode==='playing'){s.won=true;showOverlay('won');}
   }
@@ -420,9 +432,14 @@
       ctx.shadowBlur=12;ctx.shadowColor=b.color;ctx.fillStyle=b.color;
       if(b.type==='butt'){
         ctx.globalAlpha=Math.min(1,b.life*4);ctx.beginPath();ctx.ellipse(b.x+b.w/2,b.y+b.h/2,9,6,0,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.arc(b.x+3,b.y+3,5,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
+      }else if(b.type==='headwave'){
+        const dir=Math.sign(b.vx),cx=b.x+b.w/2,cy=b.y+b.h/2,angle=dir>0?0:Math.PI;
+        ctx.strokeStyle=b.color;ctx.lineWidth=4;ctx.beginPath();ctx.ellipse(cx,cy,12,22,0,angle-1.4,angle+1.4);ctx.stroke();
+        ctx.strokeStyle='#f4dfff';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(cx-dir*7,cy,8,15,0,angle-1.3,angle+1.3);ctx.stroke();
       }else ctx.fillRect(b.x,b.y,b.w,b.h);
-      ctx.shadowBlur=0;if(b.type==='rocket'){ctx.fillStyle='#fff4d0';ctx.fillRect(b.x+3,b.y+3,9,4);}
+      ctx.shadowBlur=0;
     }
+    for(const wave of s.shockwaves){ctx.globalAlpha=wave.life/.35;ctx.strokeStyle=wave.color;ctx.lineWidth=3;ctx.beginPath();ctx.arc(wave.x,wave.y,wave.radius,0,Math.PI*2);ctx.stroke();}ctx.globalAlpha=1;
     for(const part of s.particles){ctx.globalAlpha=Math.min(1,part.life*3);ctx.fillStyle=part.color;ctx.fillRect(part.x,part.y,part.size,part.size);}ctx.globalAlpha=1;
     ctx.restore();hud();
     // A subtle vignette keeps the action readable.
