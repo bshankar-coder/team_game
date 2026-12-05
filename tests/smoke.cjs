@@ -19,7 +19,7 @@ const document = {getElementById:id=>{if(!elements.has(id))elements.set(id,new E
 const window = {requestAnimationFrame:noop,addEventListener:noop};
 const sandbox=vm.createContext({document,window,Math,Set,console});
 for(const file of ['inferno-scene.js','game.js'])vm.runInContext(fs.readFileSync(path.join(__dirname,'..',file),'utf8'),sandbox);
-const game=window.NeonOutlaws;
+const game=window.GameOfNoobdass;
 const step=(seconds)=>{for(let t=0;t<seconds;t+=1/120)game.update(1/120);};
 let passed=0;
 function test(name,fn){fn();passed++;console.log(`PASS ${name}`);}
@@ -62,10 +62,13 @@ test('Munna butt-blasts damage guards',()=>{
   const e=s.enemies[0];e.x=400;e.left=400;e.right=400;s.player.x=300;s.player.y=514;
   game.fire();step(.2);assert.ok(e.hp<48);
 });
-test('opening NPC asks for help and mission can be accepted',()=>{
-  game.start(0);game.keys.add('d');step(.8);
-  assert.equal(game.mode,'dialog');assert.match(elements.get('dialog-text').textContent,/Hacker Hatela/);
-  game.acceptMission();assert.equal(game.mode,'playing');assert.equal(game.state.mission,true);
+test('opening NPC addresses each selected character and mission can be accepted',()=>{
+  for(let i=0;i<4;i++){
+    game.start(i);game.keys.add('d');step(.8);
+    assert.equal(game.mode,'dialog');
+    assert.equal(elements.get('dialog-text').textContent,`Ae ${game.characters[i].name} meri madad kar. Hacker Hatela sabki gaand maar raha. Inferno pe Kabza kar rakha hai. Bahut saare noobad hackers ko choda hai, jaa uski maar aur inferno pe kabza kar. Woh east ki taraf hai.`);
+    game.acceptMission();assert.equal(game.mode,'playing');assert.equal(game.state.mission,true);
+  }
 });
 test('double jump works and third jump is prevented',()=>{
   game.start(0);step(.5);game.jump();assert.equal(game.state.player.jumps,1);step(.1);game.jump();

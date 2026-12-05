@@ -193,7 +193,7 @@
     mode=kind;keys.clear();pointerFire=false;$('overlay').hidden=false;
     const content = {
       paused:['TAKE A BREATHER','GAME PAUSED','The district can wait. Resume when you’re ready.','RESUME MISSION →'],
-      dead:['SIGNAL LOST','OUTLAW DOWN',state?.checkpoint?'You reached Hatela’s hideout. Retry from the checkpoint.':'The district isn’t done with you. Regroup and try again.','TRY AGAIN →'],
+      dead:['SIGNAL LOST','NOOBDA DOWN',state?.checkpoint?'You reached Hatela’s hideout. Retry from the checkpoint.':'The district isn’t done with you. Regroup and try again.','TRY AGAIN →'],
       won:['PROTOCOL TERMINATED','HATELA DEFEATED',`Ravi and the district are free. ${state?.kills || 0} guards defeated · ${state?.score || 0} points. You brought the city back online.`,'PLAY AGAIN →']
     }[kind];
     $('overlay-tag').textContent=content[0];$('overlay-title').textContent=content[1];$('overlay-text').textContent=content[2];$('resume').textContent=content[3];$('resume').focus();
@@ -210,7 +210,7 @@
     if(Math.abs(state.player.x-state.npc.x)>125)return;
     mode='dialog';keys.clear();pointerFire=false;$('dialog').hidden=false;
     $('speaker').textContent='RAVI / DISTRICT RESIDENT';
-    $('dialog-text').textContent=state.mission?'Head east, through Banana Lane and Apartment Row. Hatela’s shield flickers off between attacks. That’s your opening. We’re counting on you!':'Hey! I need your help. Hacker Hatela has taken over the Inferno District and turned his drones on us. Get through his guards, reach the hideout to the east, and take him down. Will you help us?';
+    $('dialog-text').textContent=state.mission?'East jaa, Banana cross kar, Hatera hacker ke pass shield hai jab shield off ho toh dena usko':`Ae ${state.char.name} meri madad kar. Hacker Hatela sabki gaand maar raha. Inferno pe Kabza kar rakha hai. Bahut saare noobad hackers ko choda hai, jaa uski maar aur inferno pe kabza kar. Woh east ki taraf hai.`;
     $('dialog-next').textContent=state.mission?'ON MY WAY →':'ACCEPT MISSION →';
     $('dialog-next').focus();
   }
@@ -392,7 +392,7 @@
     text(ctx,'RAVI',s.npc.x+15,s.npc.y-21,10,'#ffe1a5','center');
     const near=Math.abs(p.x-s.npc.x)<125;
     ctx.fillStyle='#353a2ce8';ctx.fillRect(s.npc.x-65,s.npc.y-61,160,23);
-    text(ctx,s.mission?(near?'[ E ] TALK':'THANK YOU, OUTLAW'):near?'[ E ] TALK':'I NEED YOUR HELP!',s.npc.x+15,s.npc.y-45+Math.sin(s.time*3)*3,11,s.mission?'#96afbd':'#d4ff58','center');
+    text(ctx,s.mission?(near?'[ E ] TALK':'THANK YOU, NOOBDA'):near?'[ E ] TALK':'I NEED YOUR HELP!',s.npc.x+15,s.npc.y-45+Math.sin(s.time*3)*3,11,s.mission?'#96afbd':'#d4ff58','center');
     for(const item of s.pickups)if(!item.used){const y=item.y+Math.sin(s.time*3)*4;ctx.fillStyle='#174638';ctx.fillRect(item.x-12,y-12,24,24);ctx.strokeStyle='#79efb2';ctx.strokeRect(item.x-12,y-12,24,24);ctx.fillStyle='#9effc4';ctx.fillRect(item.x-3,y-8,6,16);ctx.fillRect(item.x-8,y-3,16,6);}
     for(const e of s.enemies){if(e.dead||e.x<s.camera-70||e.x>s.camera+W+70)continue;
       const enemyChar={coat:e.flash>0?'#fff':'#785066',color:'#ff7990',hair:'#231e30',type:'carbine'};
@@ -456,5 +456,5 @@
   $('sound').addEventListener('click',()=>{sound=!sound;$('sound').textContent=sound?'SOUND ON':'SOUND OFF';$('sound').setAttribute('aria-label',sound?'Disable sound':'Enable sound');tone(440,.12,'sine');});
   setupCards();window.requestAnimationFrame(frame);
   // Small inspection API also supports deterministic smoke tests without dependencies.
-  window.NeonOutlaws={characters,start,update,render,jump,dash,fire,talk,acceptMission,retry,back,keys,get state(){return state;},get mode(){return mode;}};
+  window.GameOfNoobdass={characters,start,update,render,jump,dash,fire,talk,acceptMission,retry,back,keys,get state(){return state;},get mode(){return mode;}};
 })();

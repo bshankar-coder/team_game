@@ -48,57 +48,57 @@ const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
   await cdp('Runtime.enable');await cdp('Page.enable');
   await cdp('Emulation.setDeviceMetricsOverride',{width:1440,height:1100,deviceScaleFactor:1,mobile:false});
   await cdp('Page.navigate',{url:`http://127.0.0.1:${port}/`});
-  for(let i=0;i<60;i++){if(await evaluate('!!window.NeonOutlaws'))break;await wait(100);}
+  for(let i=0;i<60;i++){if(await evaluate('!!window.GameOfNoobdass'))break;await wait(100);}
   await evaluate('document.fonts.ready');
   assert.equal(await evaluate('document.querySelectorAll(".character").length'),4);
   assert.equal(await evaluate('document.querySelector(".launch strong").textContent.trim()'),'The Inferno District');
   await screenshot('selection-desktop');
-  await evaluate('NeonOutlaws.start(0)');
+  await evaluate('GameOfNoobdass.start(0)');
   await cdp('Input.dispatchKeyEvent',{type:'keyDown',key:'Escape',code:'Escape'});
-  await evaluate('document.getElementById("overlay").hidden=true; NeonOutlaws.state.dialogSeen=true');
+  await evaluate('document.getElementById("overlay").hidden=true; GameOfNoobdass.state.dialogSeen=true');
   for(const [name,x] of [['village',500],['banana',1750],['apartments',2850],['courtyard',4680]]){
-    await evaluate(`NeonOutlaws.state.player.x=${x}; NeonOutlaws.state.player.y=514; NeonOutlaws.state.camera=Math.min(4000,Math.max(0,${x}-500)); NeonOutlaws.render()`);
+    await evaluate(`GameOfNoobdass.state.player.x=${x}; GameOfNoobdass.state.player.y=514; GameOfNoobdass.state.camera=Math.min(4000,Math.max(0,${x}-500)); GameOfNoobdass.render()`);
     await screenshot('inferno-'+name);
   }
-  await evaluate('NeonOutlaws.back()');
+  await evaluate('GameOfNoobdass.back()');
   // Freeze the firing pose for visual checks in both directions.
   for(const [index,name,weapon,count] of [[0,'siddo','muth 47',1],[1,'munna','paad blast',5],[2,'amit','badbola-18',1],[3,'shantx','bhainsbudhi',1]]){
-    await evaluate(`NeonOutlaws.start(${index}); NeonOutlaws.state.dialogSeen=true; NeonOutlaws.state.player.x=600; NeonOutlaws.state.player.y=514; NeonOutlaws.state.camera=250`);
+    await evaluate(`GameOfNoobdass.start(${index}); GameOfNoobdass.state.dialogSeen=true; GameOfNoobdass.state.player.x=600; GameOfNoobdass.state.player.y=514; GameOfNoobdass.state.camera=250`);
     await cdp('Input.dispatchKeyEvent',{type:'keyDown',key:'Escape',code:'Escape'});
-    await evaluate('document.getElementById("overlay").hidden=true; NeonOutlaws.fire(); NeonOutlaws.render()');
-    assert.equal(await evaluate('NeonOutlaws.state.char.weapon'),weapon);
-    assert.equal(await evaluate('NeonOutlaws.state.bullets.length'),count);
-    assert.ok(await evaluate('NeonOutlaws.state.player.attack>0'));
+    await evaluate('document.getElementById("overlay").hidden=true; GameOfNoobdass.fire(); GameOfNoobdass.render()');
+    assert.equal(await evaluate('GameOfNoobdass.state.char.weapon'),weapon);
+    assert.equal(await evaluate('GameOfNoobdass.state.bullets.length'),count);
+    assert.ok(await evaluate('GameOfNoobdass.state.player.attack>0'));
     await screenshot(name+'-fire-right');
-    await evaluate('NeonOutlaws.state.player.dir=-1; NeonOutlaws.state.player.cd=0; NeonOutlaws.state.bullets=[]; NeonOutlaws.fire(); NeonOutlaws.render()');
-    assert.ok(await evaluate('NeonOutlaws.state.bullets.every(b=>b.vx<0)'));
+    await evaluate('GameOfNoobdass.state.player.dir=-1; GameOfNoobdass.state.player.cd=0; GameOfNoobdass.state.bullets=[]; GameOfNoobdass.fire(); GameOfNoobdass.render()');
+    assert.ok(await evaluate('GameOfNoobdass.state.bullets.every(b=>b.vx<0)'));
     await screenshot(name+'-fire-left');
-    await evaluate('NeonOutlaws.back()');
+    await evaluate('GameOfNoobdass.back()');
   }
   await evaluate('document.querySelectorAll(".character")[2].click(); document.getElementById("start").click()');
   await wait(300);
-  assert.equal(await evaluate('NeonOutlaws.state.char.type'),'plasma');
+  assert.equal(await evaluate('GameOfNoobdass.state.char.type'),'plasma');
   await cdp('Input.dispatchKeyEvent',{type:'keyDown',key:'d',code:'KeyD'});await wait(450);
   await cdp('Input.dispatchKeyEvent',{type:'keyUp',key:'d',code:'KeyD'});
-  assert.equal(await evaluate('NeonOutlaws.mode'),'dialog');
+  assert.equal(await evaluate('GameOfNoobdass.mode'),'dialog');
   await screenshot('mission-dialog');
   await evaluate('document.getElementById("dialog-next").click()');
-  assert.equal(await evaluate('NeonOutlaws.state.mission'),true);
+  assert.equal(await evaluate('GameOfNoobdass.state.mission'),true);
   await cdp('Input.dispatchKeyEvent',{type:'keyDown',key:'Escape',code:'Escape'});
-  assert.equal(await evaluate('NeonOutlaws.mode'),'paused');
+  assert.equal(await evaluate('GameOfNoobdass.mode'),'paused');
   await evaluate('document.getElementById("resume").click()');
-  assert.equal(await evaluate('NeonOutlaws.mode'),'playing');
-  await evaluate('NeonOutlaws.state.player.x=4380; NeonOutlaws.state.player.y=514; NeonOutlaws.state.camera=3900');
+  assert.equal(await evaluate('GameOfNoobdass.mode'),'playing');
+  await evaluate('GameOfNoobdass.state.player.x=4380; GameOfNoobdass.state.player.y=514; GameOfNoobdass.state.camera=3900');
   await wait(200);await screenshot('boss-arena');
-  assert.equal(await evaluate('NeonOutlaws.state.boss.active'),true);
+  assert.equal(await evaluate('GameOfNoobdass.state.boss.active'),true);
   // Check real projectile collision against the final villain.
-  await evaluate('NeonOutlaws.state.player.x=4630; NeonOutlaws.state.player.inv=100; NeonOutlaws.state.boss.phase=0; NeonOutlaws.keys.add("j")');
+  await evaluate('GameOfNoobdass.state.player.x=4630; GameOfNoobdass.state.player.inv=100; GameOfNoobdass.state.boss.phase=0; GameOfNoobdass.keys.add("j")');
   await wait(850);
-  assert.ok(await evaluate('NeonOutlaws.state.boss.hp < NeonOutlaws.state.boss.maxHp'));
-  await evaluate('NeonOutlaws.keys.clear(); NeonOutlaws.state.boss.hp=1; NeonOutlaws.state.player.cd=0; NeonOutlaws.fire()');
+  assert.ok(await evaluate('GameOfNoobdass.state.boss.hp < GameOfNoobdass.state.boss.maxHp'));
+  await evaluate('GameOfNoobdass.keys.clear(); GameOfNoobdass.state.boss.hp=1; GameOfNoobdass.state.player.cd=0; GameOfNoobdass.fire()');
   await wait(550);
-  assert.equal(await evaluate('NeonOutlaws.mode'),'won');await screenshot('victory');
-  await evaluate('NeonOutlaws.back()');
+  assert.equal(await evaluate('GameOfNoobdass.mode'),'won');await screenshot('victory');
+  await evaluate('GameOfNoobdass.back()');
   await cdp('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
   await screenshot('selection-mobile');
   assert.ok(await evaluate('document.documentElement.scrollWidth <= window.innerWidth'));

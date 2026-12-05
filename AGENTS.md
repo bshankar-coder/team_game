@@ -8,6 +8,7 @@ Build a shooting platformer called **Game of Noobdass**. The four selectable cha
 - ShantX Bhosdi — bhainsbudhi (explosive area damage). He lowers his head and leans forward to launch a purple crescent shockwave from his forehead. It bursts into an expanding purple ring on impact and damages nearby enemies. No handheld gun; his selection portrait shows the headbutt pose. Keep the slower, heavier attack distinct from the other three characters.
 
 Level 1 is the Inferno District. An NPC named Ravi asks the player for help defeating **Hacker Hatela**, the final villain. The prototype includes the mission conversation, combat encounters, traversal, and a final boss battle.
+Ravi's opening conversation uses the user's Romanized Hindi dialogue beginning `Ae ${state.char.name} meri madad kar.` Always insert the selected character's actual name into the greeting. Preserve the user-written dialogue in `talk()`.
 
 ## Level art and route
 The user requested a stage inspired by Counter-Strike 2's Inferno. Use original 2D canvas art: sunlit Mediterranean village architecture, terracotta roofs, weathered warm stucco, green shutters, arched doors, a bell tower, laundry, chickens, blue barrels, crates, sandbags, and a fountain courtyard. The route runs through Village Entrance, Banana Lane, Apartment Row, Arch Approach, then Fountain Court for Hatela's boss encounter. Elevated crates and balconies provide the upper route; sandbag ledges help cross the three broken-pavement gaps. Keep platforms aligned with the collision geometry. The selection interface retains its dark styling.
@@ -25,4 +26,6 @@ The user requested a stage inspired by Counter-Strike 2's Inferno. Use original 
 - The canvas uses a 1200×675 logical viewport on desktop and 720×675 on narrow phones, so characters remain visible on small screens.
 
 ## Development expectations
+Use **noobda** (plural **noobdas**) for player labels, dialogue, and documentation. The browser inspection API is `window.GameOfNoobdass`; keep its test references in sync.
+
 Preserve four distinct weapons, the opening help request, and Hacker Hatela as the final villain. Keep the game playable without network access (web fonts have local fallbacks). All art is rendered with canvas; no external game assets are required. Maintain keyboard and touch controls, pause, restart, character selection, and end states. Update this file when architecture or story changes. Do not replace this local project with a hosted website service unless requested.

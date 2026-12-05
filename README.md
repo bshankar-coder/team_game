@@ -1,6 +1,6 @@
 # Game of Noobdass
 
-A Mediterranean village shooting platformer set in **The Inferno District**, with four selectable outlaws and four different weapons. Help Ravi free the district and defeat Hacker Hatela.
+A Mediterranean village shooting platformer set in **The Inferno District**, with four selectable noobdas and four different weapons. Help Ravi free the district and defeat Hacker Hatela.
 
 The original 2D stage takes visual inspiration from [Counter-Strike 2's Inferno](https://totalcsgo.com/guides/all-cs2-maps): sunny stucco streets, terracotta roofs, green shutters, arches, laundry, chickens, barrels, and a fountain courtyard. Travel through Village Entrance, Banana Lane, Apartment Row, and Arch Approach to reach Hatela in Fountain Court. Crates, balconies, and sandbag ledges form the platforming routes.
 
