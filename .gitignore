@@ -1,0 +1,4 @@
+.browser-test/
+tests/artifacts/
+node_modules/
+*.log

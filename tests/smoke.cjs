@@ -1,0 +1,94 @@
+/* Dependency-free simulation checks: node tests/smoke.cjs */
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+const noop = () => {};
+const context = new Proxy({}, {get: (obj,key) => obj[key] || (key.startsWith('create') ? () => ({addColorStop:noop}) : noop), set:(obj,key,value) => (obj[key]=value,true)});
+const elements = new Map();
+class Element {
+  constructor(){this.hidden=false;this.style={setProperty:noop};this.classList={toggle:noop};this.listeners={};this.dataset={};this.textContent='';this.children=[];}
+  getContext(){return context;}
+  addEventListener(name,fn){this.listeners[name]=fn;}
+  setAttribute(){}
+  appendChild(el){this.children.push(el);}
+  querySelector(){return new Element();}
+  focus(){}
+}
+const document = {getElementById:id=>{if(!elements.has(id))elements.set(id,new Element());return elements.get(id);}, createElement:()=>new Element(), querySelectorAll:()=>[],addEventListener:noop};
+const window = {requestAnimationFrame:noop,addEventListener:noop};
+vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../game.js'),'utf8'),{document,window,Math,Set,console});
+const game=window.NeonOutlaws;
+const step=(seconds)=>{for(let t=0;t<seconds;t+=1/120)game.update(1/120);};
+let passed=0;
+function test(name,fn){fn();passed++;console.log(`PASS ${name}`);}
+
+test('four requested characters have four different weapons',()=>{
+  assert.deepEqual(Array.from(game.characters,c=>c.name),['Siddo lauda','Munna gaandu','Amit Bhadwa','ShantX Bhosdi']);
+  assert.equal(new Set(game.characters.map(c=>c.type)).size,4);
+});
+test('all four characters spawn, land, fire, and render',()=>{
+  for(let i=0;i<4;i++){
+    game.start(i);step(.4);assert.equal(game.state.player.ground,true);
+    game.fire();assert.equal(game.state.bullets.length,i===1?5:1);
+    assert.equal(game.state.bullets[0].type,game.characters[i].type);
+    game.render();
+  }
+});
+test('opening NPC asks for help and mission can be accepted',()=>{
+  game.start(0);game.keys.add('d');step(.8);
+  assert.equal(game.mode,'dialog');assert.match(elements.get('dialog-text').textContent,/Hacker Hatela/);
+  game.acceptMission();assert.equal(game.mode,'playing');assert.equal(game.state.mission,true);
+});
+test('double jump works and third jump is prevented',()=>{
+  game.start(0);step(.5);game.jump();assert.equal(game.state.player.jumps,1);step(.1);game.jump();
+  assert.equal(game.state.player.jumps,2);game.state.player.vy=0;game.jump();assert.equal(game.state.player.vy,0);
+});
+test('dash has cooldown and invulnerability',()=>{
+  game.start(0);game.dash();assert.ok(game.state.player.dash>0);assert.ok(game.state.player.inv>0);
+  game.state.player.dash=0;game.dash();assert.equal(game.state.player.dash,0);
+});
+test('fall damage respawns player and death allows a retry',()=>{
+  game.start(0);game.state.player.y=800;game.update(1/120);assert.equal(game.state.player.hp,75);assert.ok(game.state.player.y<500);
+  game.state.player.hp=20;game.state.player.y=800;game.update(1/120);assert.equal(game.mode,'dead');
+  game.retry();assert.equal(game.mode,'playing');assert.equal(game.state.player.hp,100);
+});
+test('health pickups restore health once',()=>{
+  game.start(0);const s=game.state;s.dialogSeen=true;s.player.hp=50;s.player.x=1560;s.player.y=390;
+  game.update(1/120);assert.equal(s.player.hp,80);assert.equal(s.pickups[0].used,true);
+});
+test('carbine damages and defeats guards',()=>{
+  game.start(0);const s=game.state;s.dialogSeen=true;s.enemies=s.enemies.slice(0,1);
+  const e=s.enemies[0];e.x=400;e.left=400;e.right=400;s.player.x=300;s.player.y=514;
+  for(let i=0;i<5;i++){s.player.cd=0;game.fire();step(.12);}
+  assert.equal(e.dead,true);assert.equal(s.kills,1);assert.equal(s.score,100);
+});
+test('plasma pierces multiple guards',()=>{
+  game.start(2);const s=game.state;s.dialogSeen=true;
+  s.enemies=s.enemies.slice(0,2);s.enemies.forEach((e,i)=>{e.x=400+i*70;e.left=e.x;e.right=e.x;});
+  s.player.x=300;s.player.y=514;game.fire();step(.25);
+  assert.ok(s.enemies.every(e=>e.hp<48));
+});
+test('rocket explosion damages nearby guards',()=>{
+  game.start(3);const s=game.state;s.dialogSeen=true;s.enemies=s.enemies.slice(0,2);
+  s.enemies.forEach((e,i)=>{e.x=400+i*50;e.left=e.x;e.right=e.x;});s.player.x=300;s.player.y=514;
+  game.fire();step(.25);assert.ok(s.enemies.every(e=>e.hp<48));
+});
+test('boss checkpoint, shield phases, win, and checkpoint retry work',()=>{
+  game.start(0);const s=game.state;s.dialogSeen=true;s.player.x=4400;s.player.y=514;game.update(1/120);
+  assert.equal(s.boss.active,true);assert.equal(s.checkpoint,true);assert.equal(s.mission,true);
+  s.boss.phase=3.6;game.update(1/120);assert.equal(s.boss.shield,true);
+  s.boss.phase=0;game.update(1/120);assert.equal(s.boss.shield,false);
+  s.player.y=800;s.player.hp=10;game.update(1/120);assert.equal(game.mode,'dead');game.retry();assert.equal(game.state.player.x,4320);
+  game.state.boss.dead=true;game.update(1/120);assert.equal(game.mode,'won');
+  game.retry();assert.equal(game.mode,'playing');assert.equal(game.state.player.x,160);
+});
+test('all platforms and three gaps can be traversed',()=>{
+  game.start(0);const s=game.state;s.dialogSeen=true;s.enemies=[];
+  for(const edge of [1080,2220,3350]){
+    const p=s.player;p.x=edge-100;p.y=514;p.vy=0;p.jumps=0;p.ground=true;
+    game.keys.add('d');game.jump();step(.25);game.jump();step(.65);game.keys.clear();step(.4);
+    assert.ok(p.x>edge+140,`cleared gap at ${edge}`);assert.ok(p.y<600,`landed beyond ${edge}`);
+  }
+});
+console.log(`\n${passed} checks passed.`);
