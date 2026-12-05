@@ -2,7 +2,9 @@
 
 A neon city shooting platformer with four selectable outlaws and four different weapons. Help Ravi free the district and defeat Hacker Hatela.
 
-Munna's weapon is **Ass**: he turns around, leans forward, looks back, and shoots a short-range spread of cartoon blast clouds from his backside. Use the usual fire control (J / click / FIRE).
+Siddo's weapon is **Penis**, a stylized front-mounted costume cannon. He braces at the hips, leans back, and fires rapid waist-level blasts in the direction he faces.
+
+Munna's weapon is **Ass**: he turns his head and body around together, leans forward, and shoots a short-range spread of cartoon blast clouds from his backside. Both use the usual fire control (J / click / FIRE).
 
 Open **index.html** in a modern browser. No installation or build step is needed. Optional local server: `python -m http.server 8000`, then visit `http://localhost:8000`.
 

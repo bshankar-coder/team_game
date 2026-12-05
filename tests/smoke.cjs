@@ -35,6 +35,17 @@ test('all four characters spawn, land, fire, and render',()=>{
     game.render();
   }
 });
+test('Siddo fires rapid front-facing waist blasts in both directions',()=>{
+  for(const dir of [1,-1]){
+    game.start(0);const s=game.state,p=s.player;p.dir=dir;
+    assert.equal(s.char.weapon,'Penis');assert.equal(s.char.type,'front');
+    game.fire();assert.equal(p.attack,.18);assert.equal(s.bullets.length,1);
+    const b=s.bullets[0];assert.equal(b.y,p.y+45);assert.equal(Math.sign(b.vx),dir);
+    assert.equal(b.x,p.x+14+dir*46);game.render();
+    game.fire();assert.equal(s.bullets.length,1);step(.14);game.fire();assert.equal(s.bullets.length,2);
+    step(.2);assert.equal(p.attack,0);game.render();
+  }
+});
 test('Munna fires from hip height in both directions, with a timed firing pose',()=>{
   for(const dir of [1,-1]){
     game.start(1);const s=game.state,p=s.player;p.dir=dir;
@@ -72,7 +83,7 @@ test('health pickups restore health once',()=>{
   game.start(0);const s=game.state;s.dialogSeen=true;s.player.hp=50;s.player.x=1560;s.player.y=390;
   game.update(1/120);assert.equal(s.player.hp,80);assert.equal(s.pickups[0].used,true);
 });
-test('carbine damages and defeats guards',()=>{
+test('Siddo front blasts damage and defeat guards',()=>{
   game.start(0);const s=game.state;s.dialogSeen=true;s.enemies=s.enemies.slice(0,1);
   const e=s.enemies[0];e.x=400;e.left=400;e.right=400;s.player.x=300;s.player.y=514;
   for(let i=0;i<5;i++){s.player.cd=0;game.fire();step(.12);}

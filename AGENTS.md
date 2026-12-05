@@ -2,8 +2,8 @@
 
 ## Product
 Build a shooting platformer called **Game of Noobdass**. The four selectable characters must retain these user-requested names:
-- Siddo lauda — automatic carbine (fast, precise shots).
-- Munna gaandu — Ass (five close-range butt-blast clouds). He turns away from the firing direction, leans forward, looks back, and fires from his clothed backside. No handheld gun; this pose also appears in his selection portrait. Movement and firing directions retain the same controls as the other characters.
+- Siddo lauda — Penis (rapid front-facing waist blasts). A stylized costume cannon sits at the front of his trousers; he braces his hands at his hips and leans back when firing. Projectiles originate at the waist, with the same left/right controls as the other characters. No handheld gun; the selection portrait shows his firing pose.
+- Munna gaandu — Ass (five close-range butt-blast clouds). He turns his head and body away from the firing direction together, leans forward, and fires from his clothed backside. His head stays aligned with his leaning body, without looking over his shoulder. No handheld gun; this pose also appears in his selection portrait. Movement and firing directions retain the same controls as the other characters.
 - Amit Bhadwa — plasma rifle (piercing energy bolts).
 - ShantX Bhosdi — rocket launcher (explosive area damage).
 
