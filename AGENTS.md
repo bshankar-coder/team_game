@@ -4,7 +4,7 @@
 Build a shooting platformer called **Game of Noobdass**. The four selectable characters must retain these user-requested names:
 - Siddo lauda — Penis (rapid front-facing waist blasts). A stylized costume cannon sits at the front of his trousers; he braces his hands at his hips and leans back when firing. Projectiles originate at the waist, with the same left/right controls as the other characters. No handheld gun; the selection portrait shows his firing pose.
 - Munna gaandu — Ass (five close-range butt-blast clouds). He turns his head and body away from the firing direction together, leans forward, and fires from his clothed backside. His head stays aligned with his leaning body, without looking over his shoulder. No handheld gun; this pose also appears in his selection portrait. Movement and firing directions retain the same controls as the other characters.
-- Amit Bhadwa — plasma rifle (piercing energy bolts).
+- Amit Bhadwa — Mouth Blast (piercing energy bolts). He opens his mouth, pushes his head forward, and fires cyan plasma from his lips at face height. His hands stay down, with no handheld rifle. His selection portrait shows the mouth-blast pose. Preserve the plasma projectile's ability to pierce multiple enemies.
 - ShantX Bhosdi — rocket launcher (explosive area damage).
 
 Level 1 is the Neon District. An NPC named Ravi asks the player for help defeating **Hacker Hatela**, the final villain. The prototype includes the mission conversation, combat encounters, traversal, and a final boss battle.

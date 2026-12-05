@@ -15,7 +15,7 @@
   const characters = [
     { name: 'Siddo lauda', role: 'THE RUNNER', weapon: 'Penis', type: 'front', color: '#d4ff58', coat: '#91b731', hair: '#202633', desc: 'Front and centre. Rapid waist blasts.', rate: .13, damage: 12, speed: 330 },
     { name: 'Munna gaandu', role: 'THE BRUISER', weapon: 'Ass', type: 'butt', color: '#ffae67', coat: '#d47b45', hair: '#372830', desc: 'Turn around. Lean in. Butt-blast.', rate: .55, damage: 14, speed: 295 },
-    { name: 'Amit Bhadwa', role: 'THE TECHIE', weapon: 'Ion Pulse Rifle', type: 'plasma', color: '#80d9ff', coat: '#427fa5', hair: '#242039', desc: 'Piercing plasma. Through the whole crew.', rate: .3, damage: 24, speed: 315 },
+    { name: 'Amit Bhadwa', role: 'THE TECHIE', weapon: 'Mouth Blast', type: 'plasma', color: '#80d9ff', coat: '#427fa5', hair: '#242039', desc: 'Open wide. Piercing mouth blasts.', rate: .3, damage: 24, speed: 315 },
     { name: 'ShantX Bhosdi', role: 'THE WILDCARD', weapon: 'Riot Rocket', type: 'rocket', color: '#ce9dff', coat: '#8762b6', hair: '#282030', desc: 'Big rockets. Bigger splash damage.', rate: .8, damage: 58, speed: 305 }
   ];
   const keys = new Set();
@@ -50,23 +50,34 @@
     c.fillStyle = '#060b13'; c.fillRect(-12,36,13,8); c.fillRect(5,36,13,8);
     const stride = Math.sin(frame)*5;
     c.fillStyle = '#263747'; c.fillRect(-10,21,10,17+stride); c.fillRect(4,21,10,17-stride);
-    const front=char.type==='front', firing=front&&attack>0;
+    const front=char.type==='front', mouth=char.type==='plasma', firing=front&&attack>0;
     // Siddo braces at the hips and leans back as the front-mounted cannon fires.
     c.save();
     if(firing){c.translate(0,18);c.rotate(-.14);c.translate(0,-18);}
     c.fillStyle = char.coat; c.fillRect(-13,-5,28,29); c.fillRect(-18,-2,7,21);
     c.fillStyle = '#161f2c'; c.fillRect(-5,-5,8,26); c.fillRect(-13,19,28,4);
     c.fillStyle = char.color; c.fillRect(-10,0,3,9); c.fillRect(5,15,6,3);
+    c.save();
+    if(mouth&&attack>0)c.translate(3,0);
     c.fillStyle = '#c68d71'; c.fillRect(-9,-24,22,20); c.fillRect(9,-13,7,7);
     c.fillStyle = char.hair; c.fillRect(-12,-29,26,10); c.fillRect(-12,-22,5,12); c.fillRect(-7,-31,15,4);
     c.fillStyle = '#101927'; c.fillRect(-1,-17,16,6); c.fillStyle=char.color; c.fillRect(1,-16,12,2);
+    if(mouth){
+      // Jaw opens at the front of the face; the cyan blast starts at the lips.
+      c.fillStyle='#b47c66';c.fillRect(7,-6,9,attack>0?10:6);
+      c.fillStyle='#152638';c.fillRect(9,-5,7,attack>0?7:2);
+      if(attack>0){
+        c.fillStyle='#ddfaff';c.fillRect(11,-4,5,4);
+        c.globalAlpha=.8;c.fillStyle=char.color;c.beginPath();c.moveTo(17,-4);c.lineTo(30,-10);c.lineTo(25,-4);c.lineTo(38,-3);c.lineTo(25,0);c.lineTo(30,5);c.closePath();c.fill();c.globalAlpha=1;
+      }
+    }
+    c.restore();
     c.fillStyle='#d6a083';
-    if(front){c.fillRect(-17,7,7,12);c.fillRect(9,7,7,12);}else c.fillRect(0,3,21,7);
-    if (gun&&!front) {
+    if(front||mouth){c.fillRect(-17,7,7,12);c.fillRect(9,7,7,12);}else c.fillRect(0,3,21,7);
+    if (gun&&!front&&!mouth) {
       c.fillStyle='#101722';c.fillRect(15,-1,30,10);c.fillRect(24,7,6,10);
       c.fillStyle='#6f8090';c.fillRect(19,0,29,4);c.fillStyle=char.color;c.fillRect(23,2,9,3);
       if(char.type==='rocket'){c.fillStyle='#4c586d';c.fillRect(12,-5,39,15);c.fillStyle=char.color;c.fillRect(45,-5,6,15);}
-      if(char.type==='plasma'){c.fillStyle=char.color;c.fillRect(36,-3,8,12);c.fillStyle='#e3ffff';c.fillRect(38,0,4,6);}
     }
     c.restore();
     if(front)drawFrontCannon(c,char,attack);
@@ -136,7 +147,7 @@
       c.fillStyle=char.color;c.globalAlpha=.15;c.beginPath();c.arc(140,101,62,0,Math.PI*2);c.fill();c.globalAlpha=1;
       c.strokeStyle=char.color;c.globalAlpha=.25;c.strokeRect(82,40,116,130);c.globalAlpha=1;
       c.fillStyle='#07121c88';c.beginPath();c.ellipse(142,170,64,7,0,0,Math.PI*2);c.fill();
-      drawPerson(c,133,102,2.15,char,1,0,true,char.type==='butt'?.34:char.type==='front'?.18:0);
+      drawPerson(c,133,102,2.15,char,1,0,true,char.type==='butt'?.34:char.type==='front'?.18:char.type==='plasma'?.22:0);
     });
   }
 
@@ -215,9 +226,9 @@
   }
   function fire() {
     const p=state.player,c=state.char;
-    if(p.cd>0)return;p.cd=c.rate;p.attack=c.type==='front'?.18:.34;
-    const butt=c.type==='butt', front=c.type==='front', count=butt?5:1;
-    const originX=p.x+14+p.dir*(butt?33:front?46:35), originY=p.y+(butt?43:front?45:32);
+    if(p.cd>0)return;p.cd=c.rate;p.attack=c.type==='front'?.18:c.type==='plasma'?.22:.34;
+    const butt=c.type==='butt', front=c.type==='front', mouth=c.type==='plasma', count=butt?5:1;
+    const originX=p.x+14+p.dir*(butt?33:front?46:mouth?24:35), originY=p.y+(butt?43:front?45:mouth?19:32);
     for(let i=0;i<count;i++){
       const angle=butt?(i-2)*.105:0;
       const speed=butt?620:c.type==='rocket'?480:c.type==='plasma'?740:900;

@@ -89,7 +89,17 @@ test('Siddo front blasts damage and defeat guards',()=>{
   for(let i=0;i<5;i++){s.player.cd=0;game.fire();step(.12);}
   assert.equal(e.dead,true);assert.equal(s.kills,1);assert.equal(s.score,100);
 });
-test('plasma pierces multiple guards',()=>{
+test('Amit fires from his mouth in both directions and resets his jaw pose',()=>{
+  for(const dir of [1,-1]){
+    game.start(2);const s=game.state,p=s.player;p.dir=dir;
+    assert.equal(s.char.weapon,'Mouth Blast');
+    game.fire();assert.equal(p.attack,.22);assert.equal(s.bullets.length,1);
+    const b=s.bullets[0];assert.equal(b.type,'plasma');assert.equal(b.y,p.y+19);
+    assert.equal(b.x,p.x+14+dir*24);assert.equal(Math.sign(b.vx),dir);
+    game.render();step(.25);assert.equal(p.attack,0);game.render();
+  }
+});
+test('mouth plasma pierces multiple guards',()=>{
   game.start(2);const s=game.state;s.dialogSeen=true;
   s.enemies=s.enemies.slice(0,2);s.enemies.forEach((e,i)=>{e.x=400+i*70;e.left=e.x;e.right=e.x;});
   s.player.x=300;s.player.y=514;game.fire();step(.25);

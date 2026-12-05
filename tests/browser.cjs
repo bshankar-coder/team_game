@@ -53,7 +53,7 @@ const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
   assert.equal(await evaluate('document.querySelectorAll(".character").length'),4);
   await screenshot('selection-desktop');
   // Freeze the firing pose for visual checks in both directions.
-  for(const [index,name,weapon,count] of [[0,'siddo','Penis',1],[1,'munna','Ass',5]]){
+  for(const [index,name,weapon,count] of [[0,'siddo','Penis',1],[1,'munna','Ass',5],[2,'amit','Mouth Blast',1]]){
     await evaluate(`NeonOutlaws.start(${index}); NeonOutlaws.state.dialogSeen=true; NeonOutlaws.state.player.x=600; NeonOutlaws.state.player.y=514; NeonOutlaws.state.camera=250`);
     await cdp('Input.dispatchKeyEvent',{type:'keyDown',key:'Escape',code:'Escape'});
     await evaluate('document.getElementById("overlay").hidden=true; NeonOutlaws.fire(); NeonOutlaws.render()');
@@ -96,6 +96,6 @@ const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
   await evaluate('document.getElementById("start").click()');await wait(100);await screenshot('game-mobile');
   assert.equal(await evaluate('getComputedStyle(document.querySelector(".touch-controls")).display'),'flex');
   assert.deepEqual(errors,[]);
-  console.log('PASS real browser: selection, Siddo and Munna firing poses in both directions, mission, keyboard controls, pause, boss damage, victory, and responsive touch layout.');
+  console.log('PASS real browser: selection, Siddo, Munna and Amit firing poses in both directions, mission, keyboard controls, pause, boss damage, victory, and responsive touch layout.');
   console.log('Screenshots saved in tests/artifacts/.');
 })().catch(error=>{console.error(error);process.exitCode=1;}).finally(()=>{if(ws)ws.close();if(browser)browser.kill();server.close();});
