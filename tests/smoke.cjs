@@ -16,11 +16,18 @@ class Element {
   focus(){}
 }
 const document = {getElementById:id=>{if(!elements.has(id))elements.set(id,new Element());return elements.get(id);}, createElement:()=>new Element(), querySelectorAll:()=>[],addEventListener:noop};
-const window = {requestAnimationFrame:noop,addEventListener:noop};
+const window = {innerWidth:1200,listeners:{},requestAnimationFrame:noop,addEventListener(name,fn){this.listeners[name]=fn;}};
 const sandbox=vm.createContext({document,window,Math,Set,console});
 for(const file of ['inferno-scene.js','game.js'])vm.runInContext(fs.readFileSync(path.join(__dirname,'..',file),'utf8'),sandbox);
 const game=window.GameOfNoobdass;
 const step=(seconds)=>{for(let t=0;t<seconds;t+=1/120)game.update(1/120);};
+function enterCombat(index=0) {
+  game.start(index);
+  const s=game.state;s.player.x=300;game.talk();game.acceptMission();
+  s.player.x=1400;s.player.y=514;s.camera=980;game.update(1/120);
+  assert.equal(s.stageStarted,true);assert.equal(game.combatActive,true);
+  return s;
+}
 let passed=0;
 function test(name,fn){fn();passed++;console.log(`PASS ${name}`);}
 
@@ -58,8 +65,8 @@ test('Munna fires from hip height in both directions, with a timed firing pose',
   }
 });
 test('Munna butt-blasts damage guards',()=>{
-  game.start(1);const s=game.state;s.dialogSeen=true;s.enemies=s.enemies.slice(0,1);
-  const e=s.enemies[0];e.x=400;e.left=400;e.right=400;s.player.x=300;s.player.y=514;
+  const s=enterCombat(1);s.enemies=s.enemies.slice(0,1);
+  const e=s.enemies[0];e.x=1500;e.left=1500;e.right=1500;s.player.x=1400;s.player.y=514;
   game.fire();step(.2);assert.ok(e.hp<48);
 });
 test('opening NPC addresses each selected character and mission can be accepted',()=>{
@@ -69,6 +76,44 @@ test('opening NPC addresses each selected character and mission can be accepted'
     assert.equal(elements.get('dialog-text').textContent,`Ae ${game.characters[i].name} meri madad kar. Hacker Hatela sabki gaand maar raha. Inferno pe Kabza kar rakha hai. Bahut saare noobad hackers ko choda hai, jaa uski maar aur inferno pe kabza kar. Woh east ki taraf hai.`);
     game.acceptMission();assert.equal(game.mode,'playing');assert.equal(game.state.mission,true);
   }
+});
+test('Ravi gates progress before the mission, including dash and jump bypasses',()=>{
+  game.start(0);const s=game.state;s.dialogSeen=true;
+  s.player.x=4400;s.player.y=250;game.dash();game.keys.add('d');step(.2);game.keys.clear();
+  assert.ok(s.player.x+s.player.w<s.npc.x);assert.equal(s.stageStarted,false);
+  assert.equal(s.mission,false);assert.equal(s.boss.active,false);assert.equal(s.checkpoint,false);
+});
+test('the village introduction freezes enemies and prevents hidden enemy damage',()=>{
+  game.start(0);const s=game.state;
+  const e=s.enemies[0];e.x=250;e.cd=0;const oldHp=e.hp;
+  game.fire();step(.5);
+  assert.equal(e.x,250);assert.equal(e.cd,0);assert.equal(e.hp,oldHp);
+  assert.equal(s.player.hp,100);assert.equal(game.combatActive,false);
+  assert.ok(s.bullets.every(b=>b.friendly));game.render();
+});
+test('accepting the conversation starts the level only after passing Ravi',()=>{
+  game.start(0);const s=game.state;s.player.x=300;game.talk();game.acceptMission();
+  assert.equal(s.mission,true);assert.equal(s.stageStarted,false);
+  game.keys.add('d');step(.6);game.keys.clear();
+  assert.ok(s.player.x>s.npc.x+s.npc.w);assert.equal(s.stageStarted,true);
+  assert.equal(game.raviVisible,true);assert.equal(game.combatActive,false);
+  assert.equal(s.enemies[0].x,1320);game.render();
+});
+test('combat begins offscreen and freezes again when returning to Ravi on desktop and mobile',()=>{
+  for(const width of [1200,390]){
+    window.innerWidth=width;window.listeners.resize();
+    const s=enterCombat(0),e=s.enemies[0];
+    e.cd=0;const oldX=e.x;step(.1);
+    assert.notEqual(e.x,oldX);assert.ok(s.bullets.some(b=>!b.friendly));
+    s.player.x=300;s.camera=0;
+    s.bullets.push({x:300,y:s.player.y+30,w:10,h:10,vx:0,vy:0,life:1,friendly:false,color:'#f00'});
+    const hp=s.player.hp,frozenX=e.x,frozenCd=e.cd;
+    game.update(1/120);
+    assert.equal(s.stageStarted,true);assert.equal(game.raviVisible,true);assert.equal(game.combatActive,false);
+    assert.equal(e.x,frozenX);assert.equal(e.cd,frozenCd);assert.equal(s.player.hp,hp);
+    assert.ok(s.bullets.every(b=>b.friendly));game.render();
+  }
+  window.innerWidth=1200;window.listeners.resize();
 });
 test('double jump works and third jump is prevented',()=>{
   game.start(0);step(.5);game.jump();assert.equal(game.state.player.jumps,1);step(.1);game.jump();
@@ -84,12 +129,12 @@ test('fall damage respawns player and death allows a retry',()=>{
   game.retry();assert.equal(game.mode,'playing');assert.equal(game.state.player.hp,100);
 });
 test('health pickups restore health once',()=>{
-  game.start(0);const s=game.state;s.dialogSeen=true;s.player.hp=50;s.player.x=1560;s.player.y=390;
+  const s=enterCombat(0);s.player.hp=50;s.player.x=1560;s.player.y=390;
   game.update(1/120);assert.equal(s.player.hp,80);assert.equal(s.pickups[0].used,true);
 });
 test('Siddo front blasts damage and defeat guards',()=>{
-  game.start(0);const s=game.state;s.dialogSeen=true;s.enemies=s.enemies.slice(0,1);
-  const e=s.enemies[0];e.x=400;e.left=400;e.right=400;s.player.x=300;s.player.y=514;
+  const s=enterCombat(0);s.enemies=s.enemies.slice(0,1);
+  const e=s.enemies[0];e.x=1500;e.left=1500;e.right=1500;s.player.x=1400;s.player.y=514;
   for(let i=0;i<5;i++){s.player.cd=0;game.fire();step(.12);}
   assert.equal(e.dead,true);assert.equal(s.kills,1);assert.equal(s.score,100);
 });
@@ -104,9 +149,9 @@ test('Amit fires from his mouth in both directions and resets his jaw pose',()=>
   }
 });
 test('mouth plasma pierces multiple guards',()=>{
-  game.start(2);const s=game.state;s.dialogSeen=true;
-  s.enemies=s.enemies.slice(0,2);s.enemies.forEach((e,i)=>{e.x=400+i*70;e.left=e.x;e.right=e.x;});
-  s.player.x=300;s.player.y=514;game.fire();step(.25);
+  const s=enterCombat(2);
+  s.enemies=s.enemies.slice(0,2);s.enemies.forEach((e,i)=>{e.x=1500+i*70;e.left=e.x;e.right=e.x;});
+  s.player.x=1400;s.player.y=514;game.fire();step(.25);
   assert.ok(s.enemies.every(e=>e.hp<48));
 });
 test('ShantX launches forehead shockwaves in both directions with a heavy cooldown',()=>{
@@ -120,25 +165,26 @@ test('ShantX launches forehead shockwaves in both directions with a heavy cooldo
   }
 });
 test('head shockwave impact damages nearby guards and creates an expanding ring',()=>{
-  game.start(3);const s=game.state;s.dialogSeen=true;s.enemies=s.enemies.slice(0,2);
-  s.enemies.forEach((e,i)=>{e.x=400+i*50;e.left=e.x;e.right=e.x;});s.player.x=300;s.player.y=514;
+  const s=enterCombat(3);s.enemies=s.enemies.slice(0,2);
+  s.enemies.forEach((e,i)=>{e.x=1500+i*50;e.left=e.x;e.right=e.x;});s.player.x=1400;s.player.y=514;
   game.fire();step(.25);assert.ok(s.enemies.every(e=>e.hp<48));
   assert.equal(s.shockwaves.length,1);assert.ok(s.shockwaves[0].radius>8);game.render();
   step(.4);assert.equal(s.shockwaves.length,0);
 });
 test('boss checkpoint, shield phases, win, and checkpoint retry work',()=>{
-  game.start(0);const s=game.state;s.dialogSeen=true;s.player.x=4400;s.player.y=514;game.update(1/120);
+  const s=enterCombat(0);s.player.x=4400;s.player.y=514;game.update(1/120);
   assert.equal(s.boss.active,true);assert.equal(s.checkpoint,true);assert.equal(s.mission,true);
   s.boss.phase=3.6;game.update(1/120);assert.equal(s.boss.shield,true);
   s.boss.phase=0;game.update(1/120);assert.equal(s.boss.shield,false);
   s.player.y=800;s.player.hp=10;game.update(1/120);assert.equal(game.mode,'dead');game.retry();assert.equal(game.state.player.x,4320);
+  assert.equal(game.state.mission,true);assert.equal(game.state.stageStarted,true);
   game.state.boss.dead=true;game.update(1/120);assert.equal(game.mode,'won');
-  game.retry();assert.equal(game.mode,'playing');assert.equal(game.state.player.x,160);
+  game.retry();assert.equal(game.mode,'playing');assert.equal(game.state.player.x,160);assert.equal(game.state.stageStarted,false);assert.equal(game.state.mission,false);
 });
 test('all platforms and three gaps can be traversed',()=>{
-  game.start(0);const s=game.state;s.dialogSeen=true;s.enemies=[];
+  const s=enterCombat(0);s.enemies=[];
   for(const edge of [1080,2220,3350]){
-    const p=s.player;p.x=edge-100;p.y=514;p.vy=0;p.jumps=0;p.ground=true;
+    s.camera=edge-500;const p=s.player;p.x=edge-100;p.y=514;p.vy=0;p.jumps=0;p.ground=true;
     game.keys.add('d');game.jump();step(.25);game.jump();step(.65);game.keys.clear();step(.4);
     assert.ok(p.x>edge+140,`cleared gap at ${edge}`);assert.ok(p.y<600,`landed beyond ${edge}`);
   }
@@ -146,7 +192,7 @@ test('all platforms and three gaps can be traversed',()=>{
 test('Inferno route zones and the three lower sandbag ledges work',()=>{
   assert.deepEqual([0,1500,2800,3900,4800].map(window.InfernoScene.zone),['VILLAGE ENTRANCE','BANANA LANE','APARTMENT ROW','ARCH APPROACH','FOUNTAIN COURT']);
   for(const x of [1110,2270,3410]){
-    game.start(0);const s=game.state;s.dialogSeen=true;s.enemies=[];
+    const s=enterCombat(0);s.enemies=[];
     Object.assign(s.player,{x,y:430,vy:200,jumps:1});step(.3);
     assert.equal(s.player.y+s.player.h,515);assert.equal(s.player.ground,true);
     s.camera=Math.max(0,x-300);game.render();

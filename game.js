@@ -173,14 +173,14 @@
       {x:3390,y:515,w:110,h:18,material:'sandbags'}
     ];
     const enemies = [
-      [770,580,670,1010],[1450,580,1280,1690],[1940,370,1870,2050],
+      [1320,580,1260,1460],[1690,580,1530,1780],[1940,370,1870,2050],
       [2030,580,1780,2170],[2720,460,2670,2820],[2880,580,2460,3260],
       [3100,370,3010,3180],[3830,440,3790,3920],[4000,580,3600,4280]
     ].map(([x,y,left,right],i)=>({x,y:y-66,w:30,h:66,hp:48,maxHp:48,left,right,dir:i%2?1:-1,cd:1+i*.11,flash:0,dead:false}));
     return { char:characters[index], player:{x:160,y:490,w:28,h:66,vx:0,vy:0,dir:1,hp:100,ground:false,jumps:0,cd:0,attack:0,inv:0,dash:0,dashCd:0,walk:0,coyote:0},
       platforms,enemies,bullets:[],particles:[],shockwaves:[],pickups:[{x:1570,y:422},{x:2780,y:427},{x:4050,y:550}],
       npc:{x:370,y:514,w:32,h:66}, boss:{x:4860,y:476,w:64,h:104,hp:720,maxHp:720,cd:1.4,phase:0,shield:false,active:false,dead:false,flash:0},
-      camera:0,time:0,kills:0,mission:false,checkpoint:false,checkpointMessage:0,shake:0,score:0,won:false,dialogSeen:false };
+      camera:0,time:0,kills:0,mission:false,stageStarted:false,startMessage:0,checkpoint:false,checkpointMessage:0,shake:0,score:0,won:false,dialogSeen:false };
   }
 
   function start(index=selected) {
@@ -202,7 +202,7 @@
     if(mode==='paused'){mode='playing';$('overlay').hidden=true;canvas.focus();return;}
     const checkpoint=state?.checkpoint && mode==='dead';
     start(selected);
-    if(checkpoint){state.player.x=4320;state.player.y=490;state.mission=true;state.dialogSeen=true;state.checkpoint=true;state.camera=3820;}
+    if(checkpoint){state.player.x=4320;state.player.y=490;state.mission=true;state.stageStarted=true;state.dialogSeen=true;state.checkpoint=true;state.camera=3820;}
   }
   function back() {mode='selection';keys.clear();pointerFire=false;$('selection').hidden=false;$('game-screen').hidden=true;$('dialog').hidden=true;}
   function talk() {
@@ -216,11 +216,19 @@
   }
   function acceptMission() {if(mode!=='dialog')return;state.mission=true;state.dialogSeen=true;mode='playing';$('dialog').hidden=true;canvas.focus();tone(660,.15,'sine');}
 
+  function raviVisible() {
+    if(!state)return false;
+    // Include Ravi's body, nameplate, speech bubble, and camera-shake margin.
+    const {npc,camera}=state;
+    return npc.x+npc.w+80>=camera && npc.x-80<=camera+W;
+  }
+  function combatActive() {return !!state?.stageStarted && !raviVisible();}
+
   function particles(x,y,color,n=10,force=140) {
     for(let i=0;i<n;i++)state.particles.push({x,y,vx:rand(-force,force),vy:rand(-force,force),life:rand(.15,.55),color,size:rand(2,5)});
   }
   function enemyDamage(enemy,damage) {
-    if(enemy.dead)return;
+    if(enemy.dead||!combatActive())return;
     if(enemy===state.boss && enemy.shield){particles(enemy.x+30,enemy.y+45,'#67ddff',4);return;}
     enemy.hp-=damage;enemy.flash=.1;
     particles(enemy.x+enemy.w/2,enemy.y+enemy.h/2,state.char.color,4);
@@ -267,7 +275,7 @@
   }
   function update(dt) {
     if(!state||mode!=='playing')return;
-    const s=state,p=s.player;s.time+=dt;s.shake=Math.max(0,s.shake-dt*35);s.checkpointMessage=Math.max(0,s.checkpointMessage-dt);
+    const s=state,p=s.player;s.time+=dt;s.shake=Math.max(0,s.shake-dt*35);s.checkpointMessage=Math.max(0,s.checkpointMessage-dt);s.startMessage=Math.max(0,s.startMessage-dt);
     p.cd=Math.max(0,p.cd-dt);p.attack=Math.max(0,p.attack-dt);p.inv=Math.max(0,p.inv-dt);p.dashCd=Math.max(0,p.dashCd-dt);p.dash=Math.max(0,p.dash-dt);
     const movement=(keys.has('d')||keys.has('arrowright')?1:0)-(keys.has('a')||keys.has('arrowleft')?1:0);
     if(movement)p.dir=movement;
@@ -275,6 +283,8 @@
     if(p.dash>0){p.vy=0;particles(p.x+14,p.y+30,s.char.color,1,10);}else p.vy=Math.min(1000,p.vy+1800*dt);
     p.walk+=Math.abs(p.vx)*dt*.035;
     p.x=clamp(p.x+p.vx*dt,0,WORLD-p.w);
+    // This gate applies at every height, so jumping or dashing cannot skip Ravi.
+    if(!s.mission)p.x=Math.min(p.x,s.npc.x-p.w-10);
     const oldBottom=p.y+p.h;p.y+=p.vy*dt;p.ground=false;
     for(const platform of s.platforms){
       if(p.vy>=0&&oldBottom<=platform.y+1&&p.y+p.h>=platform.y&&p.x+p.w>platform.x&&p.x<platform.x+platform.w){p.y=platform.y-p.h;p.vy=0;p.ground=true;p.jumps=0;}
@@ -283,9 +293,16 @@
     if(p.y>H+100){p.inv=0;hurt(25);p.x=s.checkpoint?4320:Math.max(160,Math.floor((p.x-160)/650)*650);p.y=250;p.vy=0;p.jumps=0;}
     // The opening conversation is shown once, without blocking movement with a modal on spawn.
     if(!s.dialogSeen&&p.x>265&&p.x<500){s.dialogSeen=true;talk();return;}
+    if(s.mission&&!s.stageStarted&&p.x>s.npc.x+s.npc.w+24){
+      s.stageStarted=true;s.startMessage=3;tone(480,.2,'triangle');
+    }
+    // Use the same camera bounds for simulation and rendering, including on return trips.
+    s.camera+= (clamp(p.x-W*.35,0,WORLD-W)-s.camera)*Math.min(1,dt*7);
+    const combat=combatActive();
+    if(!combat)s.bullets=s.bullets.filter(bullet=>bullet.friendly);
     if(keys.has('j')||pointerFire)fire();
     for(const e of s.enemies){
-      if(e.dead)continue;e.flash=Math.max(0,e.flash-dt);
+      if(e.dead||!combat)continue;e.flash=Math.max(0,e.flash-dt);
       e.x+=e.dir*55*dt;if(e.x<e.left){e.x=e.left;e.dir=1;}if(e.x>e.right){e.x=e.right;e.dir=-1;}
       e.cd-=dt;
       if(Math.abs(p.x-e.x)<650&&Math.abs(p.y-e.y)<220&&e.cd<=0){
@@ -295,12 +312,11 @@
       if(hit(p,e))hurt(15);
     }
     const b=s.boss;
-    if(p.x>4250&&!s.checkpoint){s.checkpoint=true;s.checkpointMessage=3;p.hp=Math.min(100,p.hp+35);}
-    if(p.x>4370&&!b.active){
-      if(!s.mission){s.mission=true;s.checkpointMessage=4;} // Keep a skipped conversation from soft-locking the level.
+    if(s.stageStarted&&p.x>4250&&!s.checkpoint){s.checkpoint=true;s.checkpointMessage=3;p.hp=Math.min(100,p.hp+35);}
+    if(combat&&p.x>4370&&!b.active){
       b.active=true;tone(80,.4,'sawtooth');
     }
-    if(b.active&&!b.dead){
+    if(combat&&b.active&&!b.dead){
       b.phase+=dt;b.shield=b.phase%5>3.5;b.flash=Math.max(0,b.flash-dt);b.cd-=dt;
       b.x=4770+Math.sin(b.phase*.7)*130;
       if(b.cd<=0){
@@ -315,7 +331,7 @@
       bullet.life-=dt;bullet.x+=bullet.vx*dt;bullet.y+=bullet.vy*dt;
       if(bullet.type==='headwave'&&Math.random()<.4)particles(bullet.x+bullet.w/2,bullet.y+bullet.h/2,bullet.color,1,30);
       if(bullet.friendly){
-        for(const target of [...s.enemies,...(b.active?[b]:[])]){
+        for(const target of combat?[...s.enemies,...(b.active?[b]:[])]:[]){
           if(target.dead||bullet.hit.has(target)||!hit(bullet,target))continue;
           bullet.hit.add(target);
           if(bullet.type==='headwave'){explode(bullet);bullet.life=0;break;}
@@ -331,7 +347,6 @@
     s.particles=s.particles.filter(part=>part.life>0);
     for(const wave of s.shockwaves){wave.life-=dt;wave.radius+=360*dt;}
     s.shockwaves=s.shockwaves.filter(wave=>wave.life>0);
-    s.camera+= (clamp(p.x-W*.35,0,WORLD-W)-s.camera)*Math.min(1,dt*7);
     if(b.dead&&!s.won&&mode==='playing'){s.won=true;showOverlay('won');}
   }
 
@@ -341,7 +356,7 @@
   }
   function drawPlatform(platform) {window.InfernoScene.platform(ctx,platform);}
   function drawBoss(b) {
-    if(b.dead)return;
+    if(b.dead||!b.active||!combatActive())return;
     const glow=ctx.createRadialGradient(b.x+32,b.y+45,10,b.x+32,b.y+45,100);glow.addColorStop(0,'#c765ff25');glow.addColorStop(1,'#c765ff00');ctx.fillStyle=glow;ctx.fillRect(b.x-70,b.y-60,205,205);
     ctx.fillStyle='#101420';ctx.beginPath();ctx.moveTo(b.x+7,b.y+16);ctx.lineTo(b.x-12,b.y+100);ctx.lineTo(b.x+80,b.y+100);ctx.lineTo(b.x+55,b.y+16);ctx.fill();
     ctx.fillStyle=b.flash>0?'#fff':'#68458a';ctx.fillRect(b.x+7,b.y+25,50,57);
@@ -362,18 +377,19 @@
     text(ctx,p.dashCd<=0?'DASH READY':'DASH RECHARGING',40,94,9,p.dashCd<=0?'#a6c4b7':'#71849a');
     const missionX=W-385;
     ctx.fillStyle='#101b2adf';ctx.fillRect(missionX,22,363,67);
-    text(ctx,s.mission?'MISSION / DEFEAT HACKER HATELA':'MISSION / FIND THE DISTRICT RESIDENT',missionX+18,46,11,'#d4ff58');
-    text(ctx,s.boss.active?'FOUNTAIN COURT REACHED · WATCH THE SHIELD':s.mission?'MOVE EAST → REACH THE FOUNTAIN COURT':'MOVE RIGHT → TALK TO RAVI',missionX+18,69,10,'#a5b7c8');
+    text(ctx,!s.mission?'MISSION / TALK TO RAVI':!s.stageStarted?'MISSION / PASS RAVI TO BEGIN':'MISSION / DEFEAT HACKER HATELA',missionX+18,46,11,'#d4ff58');
+    text(ctx,!s.mission?'MOVE RIGHT → TALK TO RAVI':!s.stageStarted?'WALK PAST RAVI → BEGIN THE LEVEL':raviVisible()?'LEAVE THE PIAZZA → ENTER THE DISTRICT':s.boss.active?'FOUNTAIN COURT REACHED · WATCH THE SHIELD':'MOVE EAST → REACH THE FOUNTAIN COURT',missionX+18,69,10,'#a5b7c8');
     text(ctx,`SCORE ${String(s.score).padStart(5,'0')}`,W-28,H-25,12,'#bdd0dc','right');
     text(ctx,`INFERNO DISTRICT / ${window.InfernoScene.zone(p.x)}`,27,H-25,10,'#7d9aaf');
     const progress=clamp(p.x/(WORLD-300),0,1);ctx.fillStyle='#304353';ctx.fillRect(W/2-120,H-30,240,3);ctx.fillStyle=s.char.color;ctx.fillRect(W/2-120,H-30,240*progress,3);
-    if(s.boss.active&&!s.boss.dead){
+    if(combatActive()&&s.boss.active&&!s.boss.dead){
       const bx=W<900?22:340,by=W<900?120:24;
       ctx.fillStyle='#101725ed';ctx.fillRect(bx,by,430,61);text(ctx,'HACKER HATELA',bx+15,by+21,11,'#e7b7ff');
       text(ctx,s.boss.shield?'SHIELD UP':'VULNERABLE',bx+415,by+21,9,s.boss.shield?'#8ee6ff':'#d4ff58','right');
       ctx.fillStyle='#382944';ctx.fillRect(bx+15,by+34,400,10);ctx.fillStyle='#c68aff';ctx.fillRect(bx+15,by+34,400*Math.max(0,s.boss.hp/s.boss.maxHp),10);
     }
     if(s.checkpointMessage>0){const y=W<900?195:120;ctx.fillStyle='#132531e8';ctx.fillRect(W/2-160,y,320,44);text(ctx,'CHECKPOINT / HATELA’S HIDEOUT',W/2,y+27,12,'#d4ff58','center');}
+    else if(s.startMessage>0){ctx.fillStyle='#132531e8';ctx.fillRect(W/2-150,120,300,44);text(ctx,'MISSION STARTED / HEAD EAST',W/2,147,12,'#d4ff58','center');}
     if(s.time<8&&p.x<260){ctx.fillStyle='#142334e8';ctx.fillRect(50,380,310,68);text(ctx,'WELCOME TO INFERNO',68,404,11,'#d4ff58');text(ctx,'A / D to move · Space to jump · J to fire',68,430,12,'#c1d4e1');}
   }
   function render() {
@@ -394,7 +410,7 @@
     ctx.fillStyle='#353a2ce8';ctx.fillRect(s.npc.x-65,s.npc.y-61,160,23);
     text(ctx,s.mission?(near?'[ E ] TALK':'THANK YOU, NOOBDA'):near?'[ E ] TALK':'I NEED YOUR HELP!',s.npc.x+15,s.npc.y-45+Math.sin(s.time*3)*3,11,s.mission?'#96afbd':'#d4ff58','center');
     for(const item of s.pickups)if(!item.used){const y=item.y+Math.sin(s.time*3)*4;ctx.fillStyle='#174638';ctx.fillRect(item.x-12,y-12,24,24);ctx.strokeStyle='#79efb2';ctx.strokeRect(item.x-12,y-12,24,24);ctx.fillStyle='#9effc4';ctx.fillRect(item.x-3,y-8,6,16);ctx.fillRect(item.x-8,y-3,16,6);}
-    for(const e of s.enemies){if(e.dead||e.x<s.camera-70||e.x>s.camera+W+70)continue;
+    for(const e of s.enemies){if(!combatActive()||e.dead||e.x<s.camera-70||e.x>s.camera+W+70)continue;
       const enemyChar={coat:e.flash>0?'#fff':'#785066',color:'#ff7990',hair:'#231e30',type:'carbine'};
       drawPerson(ctx,e.x+15,e.y+24,.95,enemyChar,p.x>e.x?1:-1,s.time*6);
       ctx.fillStyle='#263242';ctx.fillRect(e.x-4,e.y-12,40,3);ctx.fillStyle='#ed839e';ctx.fillRect(e.x-4,e.y-12,40*Math.max(0,e.hp/e.maxHp),3);
@@ -402,6 +418,7 @@
     drawBoss(s.boss);
     if(p.inv<=0||Math.floor(s.time*16)%2===0)drawPerson(ctx,p.x+14,p.y+23,1,s.char,p.dir,p.ground&&p.vx!==0?p.walk:0,true,p.attack);
     for(const b of s.bullets){
+      if(!b.friendly&&!combatActive())continue;
       ctx.shadowBlur=12;ctx.shadowColor=b.color;ctx.fillStyle=b.color;
       if(b.type==='butt'){
         ctx.globalAlpha=Math.min(1,b.life*4);ctx.beginPath();ctx.ellipse(b.x+b.w/2,b.y+b.h/2,9,6,0,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.arc(b.x+3,b.y+3,5,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
@@ -456,5 +473,5 @@
   $('sound').addEventListener('click',()=>{sound=!sound;$('sound').textContent=sound?'SOUND ON':'SOUND OFF';$('sound').setAttribute('aria-label',sound?'Disable sound':'Enable sound');tone(440,.12,'sine');});
   setupCards();window.requestAnimationFrame(frame);
   // Small inspection API also supports deterministic smoke tests without dependencies.
-  window.GameOfNoobdass={characters,start,update,render,jump,dash,fire,talk,acceptMission,retry,back,keys,get state(){return state;},get mode(){return mode;}};
+  window.GameOfNoobdass={characters,start,update,render,jump,dash,fire,talk,acceptMission,retry,back,keys,get state(){return state;},get mode(){return mode;},get combatActive(){return combatActive();},get raviVisible(){return raviVisible();}};
 })();

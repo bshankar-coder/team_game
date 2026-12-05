@@ -4,6 +4,8 @@ A Mediterranean village shooting platformer set in **The Inferno District**, wit
 
 The original 2D stage takes visual inspiration from [Counter-Strike 2's Inferno](https://totalcsgo.com/guides/all-cs2-maps): sunny stucco streets, terracotta roofs, green shutters, arches, laundry, chickens, barrels, and a fountain courtyard. Travel through Village Entrance, Banana Lane, Apartment Row, and Arch Approach to reach Hatela in Fountain Court. Crates, balconies, and sandbag ledges form the platforming routes.
 
+Talk to Ravi and accept his request, then walk past him to start the level. The village stays safe while Ravi is on screen: enemies remain hidden and inactive until he leaves the camera view. Returning to Ravi restores that safe area. Your first guards appear in Banana Lane.
+
 Siddo's weapon is **muth 47**, a stylized front-mounted costume cannon. He braces at the hips, leans back, and fires rapid waist-level blasts in the direction he faces.
 
 Munna's weapon is **paad blast**: he turns his head and body around together, leans forward, and shoots a short-range spread of cartoon blast clouds from his backside.
