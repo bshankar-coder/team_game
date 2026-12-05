@@ -469,6 +469,7 @@
     button.addEventListener('pointerdown',e=>{e.preventDefault();button.setPointerCapture(e.pointerId);if(mode!=='playing')return;keys.add(key);if(key===' ')jump();if(key==='shift')dash();if(key==='e')talk();});
     for(const event of ['pointerup','pointercancel','lostpointercapture'])button.addEventListener(event,()=>keys.delete(key));
   });
+  $('home').addEventListener('click',e=>{e.preventDefault();back();});
   $('start').addEventListener('click',()=>start(selected));$('back').addEventListener('click',back);$('switch-character').addEventListener('click',back);
   $('resume').addEventListener('click',retry);$('dialog-next').addEventListener('click',acceptMission);
   $('sound').addEventListener('click',()=>{sound=!sound;$('sound').textContent=sound?'SOUND ON':'SOUND OFF';$('sound').setAttribute('aria-label',sound?'Disable sound':'Enable sound');tone(440,.12,'sine');});
