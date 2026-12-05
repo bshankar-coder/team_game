@@ -1,9 +1,9 @@
-# Neon Outlaws project context
+# Game of Noobdass project context
 
 ## Product
-Build a shooting platformer called **Neon Outlaws: The Hatela Protocol**. The four selectable characters must retain these user-requested names:
+Build a shooting platformer called **Game of Noobdass**. The four selectable characters must retain these user-requested names:
 - Siddo lauda — automatic carbine (fast, precise shots).
-- Munna gaandu — shotgun (five pellets, close range).
+- Munna gaandu — Ass (five close-range butt-blast clouds). He turns away from the firing direction, leans forward, looks back, and fires from his clothed backside. No handheld gun; this pose also appears in his selection portrait. Movement and firing directions retain the same controls as the other characters.
 - Amit Bhadwa — plasma rifle (piercing energy bolts).
 - ShantX Bhosdi — rocket launcher (explosive area damage).
 

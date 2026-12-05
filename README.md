@@ -1,6 +1,8 @@
-# Neon Outlaws: The Hatela Protocol
+# Game of Noobdass
 
 A neon city shooting platformer with four selectable outlaws and four different weapons. Help Ravi free the district and defeat Hacker Hatela.
+
+Munna's weapon is **Ass**: he turns around, leans forward, looks back, and shoots a short-range spread of cartoon blast clouds from his backside. Use the usual fire control (J / click / FIRE).
 
 Open **index.html** in a modern browser. No installation or build step is needed. Optional local server: `python -m http.server 8000`, then visit `http://localhost:8000`.
 

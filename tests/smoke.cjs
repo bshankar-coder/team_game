@@ -35,6 +35,21 @@ test('all four characters spawn, land, fire, and render',()=>{
     game.render();
   }
 });
+test('Munna fires from hip height in both directions, with a timed firing pose',()=>{
+  for(const dir of [1,-1]){
+    game.start(1);const s=game.state,p=s.player;p.dir=dir;
+    assert.equal(s.char.weapon,'Ass');assert.equal(s.char.type,'butt');
+    game.fire();assert.equal(p.attack,.34);
+    assert.ok(s.bullets.every(b=>b.y===p.y+43&&Math.sign(b.vx)===dir));
+    assert.ok(s.bullets.every(b=>Math.sign(b.x-(p.x+14))===dir));
+    game.render();step(.36);assert.equal(p.attack,0);game.render();
+  }
+});
+test('Munna butt-blasts damage guards',()=>{
+  game.start(1);const s=game.state;s.dialogSeen=true;s.enemies=s.enemies.slice(0,1);
+  const e=s.enemies[0];e.x=400;e.left=400;e.right=400;s.player.x=300;s.player.y=514;
+  game.fire();step(.2);assert.ok(e.hp<48);
+});
 test('opening NPC asks for help and mission can be accepted',()=>{
   game.start(0);game.keys.add('d');step(.8);
   assert.equal(game.mode,'dialog');assert.match(elements.get('dialog-text').textContent,/Hacker Hatela/);

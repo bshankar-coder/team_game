@@ -1,4 +1,4 @@
-/* Neon Outlaws — standalone canvas game. All art is generated locally. */
+/* Game of Noobdass — standalone canvas game. All art is generated locally. */
 (() => {
   'use strict';
   const $ = id => document.getElementById(id);
@@ -14,7 +14,7 @@
   window.addEventListener('resize',resizeCanvas);
   const characters = [
     { name: 'Siddo lauda', role: 'THE RUNNER', weapon: 'VX-9 Carbine', type: 'carbine', color: '#d4ff58', coat: '#91b731', hair: '#202633', desc: 'Fast fire. Clean hits. No hesitation.', rate: .13, damage: 12, speed: 330 },
-    { name: 'Munna gaandu', role: 'THE BRUISER', weapon: 'Street Sweeper', type: 'shotgun', color: '#ffae67', coat: '#d47b45', hair: '#372830', desc: 'Five pellets. One very bad decision.', rate: .55, damage: 14, speed: 295 },
+    { name: 'Munna gaandu', role: 'THE BRUISER', weapon: 'Ass', type: 'butt', color: '#ffae67', coat: '#d47b45', hair: '#372830', desc: 'Turn around. Lean in. Butt-blast.', rate: .55, damage: 14, speed: 295 },
     { name: 'Amit Bhadwa', role: 'THE TECHIE', weapon: 'Ion Pulse Rifle', type: 'plasma', color: '#80d9ff', coat: '#427fa5', hair: '#242039', desc: 'Piercing plasma. Through the whole crew.', rate: .3, damage: 24, speed: 315 },
     { name: 'ShantX Bhosdi', role: 'THE WILDCARD', weapon: 'Riot Rocket', type: 'rocket', color: '#ce9dff', coat: '#8762b6', hair: '#282030', desc: 'Big rockets. Bigger splash damage.', rate: .8, damage: 58, speed: 305 }
   ];
@@ -40,8 +40,13 @@
     } catch (_) { /* Audio is optional on browsers without Web Audio. */ }
   }
 
-  function drawPerson(c, x, y, scale, char, direction=1, frame=0, gun=true) {
+  function drawPerson(c, x, y, scale, char, direction=1, frame=0, gun=true, attack=0) {
     c.save(); c.translate(x,y); c.scale(scale*direction,scale);
+    if (char.type === 'butt') {
+      drawMunna(c,char,frame,attack);
+      c.restore();
+      return;
+    }
     c.fillStyle = '#060b13'; c.fillRect(-12,36,13,8); c.fillRect(5,36,13,8);
     const stride = Math.sin(frame)*5;
     c.fillStyle = '#263747'; c.fillRect(-10,21,10,17+stride); c.fillRect(4,21,10,17-stride);
@@ -56,10 +61,38 @@
       c.fillStyle='#101722';c.fillRect(15,-1,30,10);c.fillRect(24,7,6,10);
       c.fillStyle='#6f8090';c.fillRect(19,0,29,4);c.fillStyle=char.color;c.fillRect(23,2,9,3);
       if(char.type==='rocket'){c.fillStyle='#4c586d';c.fillRect(12,-5,39,15);c.fillStyle=char.color;c.fillRect(45,-5,6,15);}
-      if(char.type==='shotgun'){c.fillStyle='#6e747c';c.fillRect(30,3,27,5);c.fillStyle='#53392e';c.fillRect(23,7,17,5);}
       if(char.type==='plasma'){c.fillStyle=char.color;c.fillRect(36,-3,8,12);c.fillStyle='#e3ffff';c.fillRect(38,0,4,6);}
     }
     c.restore();
+  }
+
+  function drawMunna(c,char,frame,attack) {
+    const firing=attack>0, stride=Math.sin(frame)*4;
+    // Turn his body away from the target, then glance over his shoulder.
+    // The cartoon silhouette stays fully clothed in both poses.
+    if(firing)c.scale(-1,1);
+    c.fillStyle='#060b13';c.fillRect(-14,37,15,7);c.fillRect(6,37,15,7);
+    c.fillStyle='#344354';c.fillRect(-11,22,11,16+stride);c.fillRect(5,22,11,16-stride);
+    c.fillStyle='#455366';c.fillRect(-13,12,28,14);
+    c.beginPath();c.ellipse(firing?-15:-11,19,firing?12:9,9,0,0,Math.PI*2);c.fill();
+    c.strokeStyle='#253345';c.lineWidth=2;c.beginPath();c.moveTo(-13,15);c.lineTo(-13,23);c.stroke();
+    c.fillStyle=char.color;c.fillRect(-6,13,6,5);
+    c.save();c.translate(0,16);c.rotate(firing?.65:0);
+    c.fillStyle=char.coat;c.fillRect(-12,-23,27,24);
+    c.fillStyle='#9b5735';c.fillRect(-12,-4,27,5);
+    c.fillStyle=char.color;c.fillRect(-8,-18,4,11);
+    c.fillStyle='#c68d71';c.fillRect(10,-15,7,21);c.fillRect(9,2,12,6);
+    c.save();c.translate(0,-25);if(firing)c.scale(-1,1);
+    c.fillStyle='#c68d71';c.fillRect(-9,-22,23,21);c.fillRect(11,-11,6,6);
+    c.fillStyle=char.hair;c.fillRect(-12,-27,27,10);c.fillRect(-12,-20,5,13);c.fillRect(-6,-30,15,5);
+    c.fillStyle='#101927';c.fillRect(0,-15,16,6);c.fillStyle=char.color;c.fillRect(2,-14,12,2);
+    c.restore();c.restore();
+    if(firing){
+      const pulse=clamp(attack/.34,0,1);
+      c.globalAlpha=pulse*.75;c.fillStyle='#c8de74';
+      for(let i=0;i<3;i++){c.beginPath();c.arc(-31-i*9,19+(i%2?4:-3),5+i*2,0,Math.PI*2);c.fill();}
+      c.globalAlpha=1;
+    }
   }
 
   function setupCards() {
@@ -83,7 +116,7 @@
       c.fillStyle=char.color;c.globalAlpha=.15;c.beginPath();c.arc(140,101,62,0,Math.PI*2);c.fill();c.globalAlpha=1;
       c.strokeStyle=char.color;c.globalAlpha=.25;c.strokeRect(82,40,116,130);c.globalAlpha=1;
       c.fillStyle='#07121c88';c.beginPath();c.ellipse(142,170,64,7,0,0,Math.PI*2);c.fill();
-      drawPerson(c,133,102,2.15,char);
+      drawPerson(c,133,102,2.15,char,1,0,true,char.type==='butt'?.34:0);
     });
   }
 
@@ -102,7 +135,7 @@
       [2030,580,1780,2170],[2720,460,2670,2820],[2880,580,2460,3260],
       [3100,370,3010,3180],[3830,440,3790,3920],[4000,580,3600,4280]
     ].map(([x,y,left,right],i)=>({x,y:y-46,w:30,h:46,hp:48,maxHp:48,left,right,dir:i%2?1:-1,cd:1+i*.11,flash:0,dead:false}));
-    return { char:characters[index], player:{x:160,y:490,w:28,h:66,vx:0,vy:0,dir:1,hp:100,ground:false,jumps:0,cd:0,inv:0,dash:0,dashCd:0,walk:0,coyote:0},
+    return { char:characters[index], player:{x:160,y:490,w:28,h:66,vx:0,vy:0,dir:1,hp:100,ground:false,jumps:0,cd:0,attack:0,inv:0,dash:0,dashCd:0,walk:0,coyote:0},
       platforms,enemies,bullets:[],particles:[],pickups:[{x:1570,y:422},{x:2780,y:427},{x:4050,y:550}],
       npc:{x:370,y:514,w:32,h:66}, boss:{x:4860,y:476,w:64,h:104,hp:720,maxHp:720,cd:1.4,phase:0,shield:false,active:false,dead:false,flash:0},
       camera:0,time:0,kills:0,mission:false,checkpoint:false,checkpointMessage:0,shake:0,score:0,won:false,dialogSeen:false };
@@ -162,15 +195,16 @@
   }
   function fire() {
     const p=state.player,c=state.char;
-    if(p.cd>0)return;p.cd=c.rate;
-    const count=c.type==='shotgun'?5:1;
+    if(p.cd>0)return;p.cd=c.rate;p.attack=.34;
+    const butt=c.type==='butt', count=butt?5:1;
+    const originX=p.x+14+p.dir*(butt?33:35), originY=p.y+(butt?43:32);
     for(let i=0;i<count;i++){
-      const angle=c.type==='shotgun'?(i-2)*.105:0;
-      const speed=c.type==='rocket'?480:c.type==='plasma'?740:900;
-      state.bullets.push({x:p.x+14+p.dir*35,y:p.y+32,w:c.type==='rocket'?18:12,h:c.type==='rocket'?10:5,vx:Math.cos(angle)*speed*p.dir,vy:Math.sin(angle)*speed,life:c.type==='shotgun'?.48:1.4,friendly:true,type:c.type,damage:c.damage,color:c.color,hit:new Set()});
+      const angle=butt?(i-2)*.105:0;
+      const speed=butt?620:c.type==='rocket'?480:c.type==='plasma'?740:900;
+      state.bullets.push({x:originX,y:originY,w:c.type==='rocket'?18:butt?16:12,h:butt?12:c.type==='rocket'?10:5,vx:Math.cos(angle)*speed*p.dir,vy:Math.sin(angle)*speed,life:butt?.48:1.4,friendly:true,type:c.type,damage:c.damage,color:butt?'#c8de74':c.color,hit:new Set()});
     }
-    particles(p.x+14+p.dir*45,p.y+31,c.color,4,65);
-    tone(c.type==='rocket'?95:c.type==='plasma'?550:c.type==='shotgun'?140:240,.07,'square');
+    particles(originX,originY,butt?'#c8de74':c.color,butt?14:4,butt?100:65);
+    tone(butt?65:c.type==='rocket'?95:c.type==='plasma'?550:240,butt?.16:.07,butt?'sawtooth':'square');
   }
   function hurt(amount) {
     const p=state.player;if(p.inv>0||mode!=='playing')return;
@@ -190,7 +224,7 @@
   function update(dt) {
     if(!state||mode!=='playing')return;
     const s=state,p=s.player;s.time+=dt;s.shake=Math.max(0,s.shake-dt*35);s.checkpointMessage=Math.max(0,s.checkpointMessage-dt);
-    p.cd=Math.max(0,p.cd-dt);p.inv=Math.max(0,p.inv-dt);p.dashCd=Math.max(0,p.dashCd-dt);p.dash=Math.max(0,p.dash-dt);
+    p.cd=Math.max(0,p.cd-dt);p.attack=Math.max(0,p.attack-dt);p.inv=Math.max(0,p.inv-dt);p.dashCd=Math.max(0,p.dashCd-dt);p.dash=Math.max(0,p.dash-dt);
     const movement=(keys.has('d')||keys.has('arrowright')?1:0)-(keys.has('a')||keys.has('arrowleft')?1:0);
     if(movement)p.dir=movement;
     p.vx=p.dash>0?p.dir*930:movement*s.char.speed;
@@ -350,8 +384,14 @@
       ctx.fillStyle='#263242';ctx.fillRect(e.x-4,e.y-12,40,3);ctx.fillStyle='#ed839e';ctx.fillRect(e.x-4,e.y-12,40*Math.max(0,e.hp/e.maxHp),3);
     }
     drawBoss(s.boss);
-    if(p.inv<=0||Math.floor(s.time*16)%2===0)drawPerson(ctx,p.x+14,p.y+23,1,s.char,p.dir,p.ground&&p.vx!==0?p.walk:0);
-    for(const b of s.bullets){ctx.shadowBlur=12;ctx.shadowColor=b.color;ctx.fillStyle=b.color;ctx.fillRect(b.x,b.y,b.w,b.h);ctx.shadowBlur=0;if(b.type==='rocket'){ctx.fillStyle='#fff4d0';ctx.fillRect(b.x+3,b.y+3,9,4);}}
+    if(p.inv<=0||Math.floor(s.time*16)%2===0)drawPerson(ctx,p.x+14,p.y+23,1,s.char,p.dir,p.ground&&p.vx!==0?p.walk:0,true,p.attack);
+    for(const b of s.bullets){
+      ctx.shadowBlur=12;ctx.shadowColor=b.color;ctx.fillStyle=b.color;
+      if(b.type==='butt'){
+        ctx.globalAlpha=Math.min(1,b.life*4);ctx.beginPath();ctx.ellipse(b.x+b.w/2,b.y+b.h/2,9,6,0,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.arc(b.x+3,b.y+3,5,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
+      }else ctx.fillRect(b.x,b.y,b.w,b.h);
+      ctx.shadowBlur=0;if(b.type==='rocket'){ctx.fillStyle='#fff4d0';ctx.fillRect(b.x+3,b.y+3,9,4);}
+    }
     for(const part of s.particles){ctx.globalAlpha=Math.min(1,part.life*3);ctx.fillStyle=part.color;ctx.fillRect(part.x,part.y,part.size,part.size);}ctx.globalAlpha=1;
     ctx.restore();hud();
     // A subtle vignette keeps the action readable.
