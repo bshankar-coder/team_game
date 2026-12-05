@@ -27,6 +27,7 @@ The user requested a stage inspired by Counter-Strike 2's Inferno. Use original 
 - The canvas uses a 1200×675 logical viewport on desktop and 720×675 on narrow phones, so characters remain visible on small screens.
 
 ## Development expectations
+Sound is on by default. Keep the initial button text/accessibility label aligned with that state, unlock Web Audio when starting the game, and preserve the mute toggle.
 Use **noobda** (plural **noobdas**) for player labels, dialogue, and documentation. The browser inspection API is `window.GameOfNoobdass`; keep its test references in sync.
 
 Preserve four distinct weapons, the opening help request, and Hacker Hatela as the final villain. Keep the game playable without network access (web fonts have local fallbacks). All art is rendered with canvas; no external game assets are required. Maintain keyboard and touch controls, pause, restart, character selection, and end states. Update this file when architecture or story changes. Do not replace this local project with a hosted website service unless requested.

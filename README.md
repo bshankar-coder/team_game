@@ -26,7 +26,7 @@ Open **index.html** in a modern browser. No installation or build step is needed
 | Pause / resume | Escape |
 | Restart level | R |
 
-Touch buttons are available on smaller screens. Sound is optional; enable it in the top bar. Falling costs health and returns you to safe ground; reaching Hatela activates a checkpoint. Health pickups restore health. The boss becomes vulnerable between shield phases. The mission can be accepted from Ravi at any time before the final encounter.
+Touch buttons are available on smaller screens. Sound is on by default; mute it using the top bar. Falling costs health and returns you to safe ground; reaching Hatela activates a checkpoint. Health pickups restore health. The boss becomes vulnerable between shield phases. Talk to Ravi and accept his mission before passing him to start the level.
 
 Run checks: `node --check game.js` and `node tests/smoke.cjs`. For real browser tests and screenshots, run `node tests/browser.cjs` with Node 22+ and Chrome or Edge installed. Set `BROWSER_PATH` if the browser is installed elsewhere.
 

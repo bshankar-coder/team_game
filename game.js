@@ -19,7 +19,7 @@
     { name: 'ShantX Bhosdi', role: 'THE WILDCARD', weapon: 'bhainsbudhi', type: 'headwave', color: '#ce9dff', coat: '#8762b6', hair: '#282030', desc: 'Head down. Purple waves. Crowd cleared.', rate: .8, damage: 58, speed: 305 }
   ];
   const keys = new Set();
-  let selected = 0, state = null, mode = 'selection', sound = false, audioCtx;
+  let selected = 0, state = null, mode = 'selection', sound = true, audioCtx;
   let lastTime = 0, accumulator = 0, pointerFire = false;
   const rand = (a,b) => a + Math.random() * (b-a);
   const clamp = (v,a,b) => Math.max(a,Math.min(b,v));
@@ -188,6 +188,7 @@
     $('selection').hidden=true;$('game-screen').hidden=false;$('overlay').hidden=true;$('dialog').hidden=true;
     $('weapon-label').textContent=`${state.char.name.toUpperCase()} / ${state.char.weapon.toUpperCase()} / ∞ AMMO`;
     canvas.focus();
+    tone(440,.08,'sine');
   }
   function showOverlay(kind) {
     mode=kind;keys.clear();pointerFire=false;$('overlay').hidden=false;
